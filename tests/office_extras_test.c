@@ -56,6 +56,77 @@ static int flow_nonempty(const QwDocument *document) {
     return 0;
 }
 
+static int utf8_valid(const char *text) {
+    const unsigned char *cursor = (const unsigned char *)text;
+    while (*cursor != '\0') {
+        unsigned char lead = *cursor++;
+        unsigned codepoint;
+        int extra;
+        int index;
+        if (lead < 0x80u) {
+            continue;
+        }
+        if ((lead & 0xE0u) == 0xC0u) {
+            extra = 1;
+            codepoint = lead & 0x1Fu;
+        } else if ((lead & 0xF0u) == 0xE0u) {
+            extra = 2;
+            codepoint = lead & 0x0Fu;
+        } else if ((lead & 0xF8u) == 0xF0u) {
+            extra = 3;
+            codepoint = lead & 0x07u;
+        } else {
+            return 0;
+        }
+        for (index = 0; index < extra; index++) {
+            if ((*cursor & 0xC0u) != 0x80u) {
+                return 0;
+            }
+            codepoint = (codepoint << 6) | (unsigned)(*cursor++ & 0x3Fu);
+        }
+        if ((extra == 1 && codepoint < 0x80u) ||
+            (extra == 2 && codepoint < 0x800u) ||
+            (extra == 3 && codepoint < 0x10000u) ||
+            codepoint > 0x10FFFFu ||
+            (codepoint >= 0xD800u && codepoint <= 0xDFFFu)) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+/* HWPX without page/column settings must not invent a section style, and
+ * every extracted run must stay valid UTF-8 (macOS exposed uninitialised
+ * stack bytes in the style attribute). */
+static int hwpx_html_sane(const QwDocument *document) {
+    const QwFlowView *flow = qw_document_flow(document);
+    size_t section_index;
+    size_t block_index;
+    size_t run_index;
+    if (flow == NULL) {
+        return 0;
+    }
+    for (section_index = 0; section_index < flow->section_count;
+         section_index++) {
+        const QwSection *section = &flow->sections[section_index];
+        for (block_index = 0; block_index < section->block_count;
+             block_index++) {
+            const QwBlock *block = &section->blocks[block_index];
+            for (run_index = 0; run_index < block->run_count; run_index++) {
+                const char *text = block->runs[run_index].text;
+                if (text == NULL) {
+                    continue;
+                }
+                if (!utf8_valid(text) ||
+                    strstr(text, "<section style=\"") != NULL) {
+                    return 0;
+                }
+            }
+        }
+    }
+    return 1;
+}
+
 int main(void) {
     QwError error;
     QwReport *report = NULL;
@@ -82,7 +153,7 @@ int main(void) {
     document = NULL;
     status = read_extra(QW_EXTRA_HWPX_FIXTURE, "hwpx", &document, report);
     if (status != QW_STATUS_OK || document == NULL ||
-        !flow_nonempty(document)) {
+        !flow_nonempty(document) || !hwpx_html_sane(document)) {
         qw_document_free(document);
         qw_report_destroy(report);
         return fail("HWPX extraction failed");

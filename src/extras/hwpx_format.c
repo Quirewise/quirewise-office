@@ -1,4 +1,4 @@
-﻿#if !defined(QUIREWISE_STANDALONE_HWPX)
+#if !defined(QUIREWISE_STANDALONE_HWPX)
 #include "format_registry.h"
 #include "hwpx_format.h"
 #include "archive_detect.h"
@@ -1723,7 +1723,7 @@ static QwHwpxStatus hwpx_parse_archive(
                 unsigned long left = left_attr
                     ? strtoul(left_attr, NULL, 10) : 0u;
                 char section_open[256];
-                char style[224];
+                char style[224] = {0};
                 size_t style_used = 0u;
                 if (sections > 0u)
                     style_used += (size_t)snprintf(style + style_used,
