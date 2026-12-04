@@ -1,5 +1,5 @@
 ﻿cmake_minimum_required(VERSION 3.21)
-project(QuirewiseOffice VERSION 0.8.0 LANGUAGES C)
+project(QuirewiseOffice VERSION 0.9.0 LANGUAGES C)
 
 option(QUIREWISE_BUILD_SHARED "Build Quirewise libraries as shared libraries" OFF)
 option(QUIREWISE_OFFICE_ABSORBED "Build the absorbed XLS/CSV/TSV and EML/HWPX providers" ON)
