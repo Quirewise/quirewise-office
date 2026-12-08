@@ -32,7 +32,7 @@ QW_API const QwProvider *quirewise_ods_provider(void);
 QW_API const QwProvider *quirewise_odp_provider(void);
 
 /* Registers every Office provider that is implemented. Idempotent. */
-QW_API int quirewise_office_register_all(QwError *error);
+QW_API QwStatus quirewise_office_register_all(QwError *error);
 
 #ifdef __cplusplus
 }

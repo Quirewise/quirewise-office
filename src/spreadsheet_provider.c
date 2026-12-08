@@ -446,7 +446,7 @@ const QwProvider *quirewise_spreadsheet_provider(void) {
     return &qw_sheet_provider_descriptor;
 }
 
-int quirewise_spreadsheet_register(QwError *error) {
+QwStatus quirewise_spreadsheet_register(QwError *error) {
     size_t index;
     int status = qw_registry_register(&qw_sheet_provider_descriptor, error);
     if (status != QW_STATUS_OK) {

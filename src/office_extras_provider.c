@@ -185,7 +185,7 @@ const QwProvider *quirewise_office_extras_provider(void) {
     return &qw_office_extra_provider_descriptor;
 }
 
-int quirewise_office_extras_register(QwError *error) {
+QwStatus quirewise_office_extras_register(QwError *error) {
     return qw_registry_register(&qw_office_extra_provider_descriptor, error);
 }
 
