@@ -1,7 +1,7 @@
 ﻿#ifndef QUIREWISE_PNG_ENCODER_H
 #define QUIREWISE_PNG_ENCODER_H
 
-#include "quirewise/base/page_contract.h"
+#include "quirewise/types/page.h"
 
 #include <stddef.h>
 #include <stdint.h>
@@ -14,7 +14,7 @@
  * of the image package. Other kinds return QW_STATUS_ERR_UNSUPPORTED.
  * The returned buffer is malloc-owned by the caller.
  */
-int qwoffice_extra_png_encode_page(const QwBasePageImage *page, uint8_t **out_data,
+int qwoffice_extra_png_encode_page(const QwPageImage *page, uint8_t **out_data,
                        size_t *out_size);
 
 #endif

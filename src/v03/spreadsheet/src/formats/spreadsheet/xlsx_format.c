@@ -3,7 +3,7 @@
 #include "../../core/xml_parser.h"
 #include "../archive/zip_native.h"
 
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 
 #include <errno.h>
 #include <limits.h>

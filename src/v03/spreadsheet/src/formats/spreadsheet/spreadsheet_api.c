@@ -1,6 +1,6 @@
 #include "quirewise/office/internal/spreadsheet.h"
 
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 #include "spreadsheet_parser_internal.h"
 
 #include <stdlib.h>

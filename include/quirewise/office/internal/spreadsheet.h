@@ -1,7 +1,7 @@
 #ifndef QUIREWISE_OFFICE_SPREADSHEET_H
 #define QUIREWISE_OFFICE_SPREADSHEET_H
 
-#include "quirewise/base/format.h"
+#include "quirewise/types/format.h"
 
 #include <stddef.h>
 #include <stdint.h>

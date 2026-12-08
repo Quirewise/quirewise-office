@@ -1,8 +1,8 @@
 #ifndef QUIREWISE_CONVERT_H
 #define QUIREWISE_CONVERT_H
 
-#include "quirewise/base/format.h"
-#include "quirewise/base/status.h"
+#include "quirewise/types/format.h"
+#include "quirewise/types/status.h"
 
 #include <stddef.h>
 #include <stdint.h>

@@ -1,7 +1,7 @@
 #ifndef QUIREWISE_OFFICE_SPREADSHEET_DOCUMENT_INTERNAL_H
 #define QUIREWISE_OFFICE_SPREADSHEET_DOCUMENT_INTERNAL_H
 
-#include "quirewise/base/format.h"
+#include "quirewise/types/format.h"
 
 typedef enum QwOfficeValueKind {
     QWOFFICE_VALUE_EMPTY = 0,
