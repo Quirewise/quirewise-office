@@ -14,11 +14,11 @@ include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 include(CTest)
 
-if(NOT TARGET Quirewise::Base)
-    if(QUIREWISE_BASE_SOURCE_DIR)
-        add_subdirectory("${QUIREWISE_BASE_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/quirewise-base")
+if(NOT TARGET Quirewise::Types)
+    if(QUIREWISE_TYPES_SOURCE_DIR)
+        add_subdirectory("${QUIREWISE_TYPES_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/quirewise-types")
     else()
-        find_package(QuirewiseBase CONFIG REQUIRED)
+        find_package(QuirewiseTypes CONFIG REQUIRED)
     endif()
 endif()
 if(QUIREWISE_OFFICE_ABSORBED)
@@ -109,11 +109,11 @@ if(QUIREWISE_OFFICE_ABSORBED)
         "${CMAKE_CURRENT_SOURCE_DIR}/src"
         "${CMAKE_CURRENT_SOURCE_DIR}/include")
     target_link_libraries(quirewise_office_extras_impl PRIVATE
-        Quirewise::Core Quirewise::Base Quirewise::Archive Quirewise::Data Quirewise::Image)
+        Quirewise::Core Quirewise::Types Quirewise::Archive Quirewise::Data Quirewise::Image)
     target_sources(quirewise_office PRIVATE
         $<TARGET_OBJECTS:quirewise_office_extras_impl>)
     target_link_libraries(quirewise_office PRIVATE
-        $<BUILD_INTERFACE:Quirewise::Base>
+        $<BUILD_INTERFACE:Quirewise::Types>
         $<BUILD_INTERFACE:Quirewise::Archive>
         $<BUILD_INTERFACE:Quirewise::Data>
         $<BUILD_INTERFACE:Quirewise::Image>)
