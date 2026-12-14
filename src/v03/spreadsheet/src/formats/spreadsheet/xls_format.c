@@ -285,30 +285,6 @@ static int xls_decode_rich_unicode(const uint8_t *data, size_t data_size,
     return 1;
 }
 
-static int xls_add_shared_string(XlsReader *reader, const uint8_t *data,
-                                 size_t data_size, size_t *offset)
-{
-    XlsString string = {0};
-    size_t consumed = 0u;
-    size_t remaining;
-    XlsString *slot;
-    if (!reader || !offset || *offset > data_size) return 0;
-    remaining = data_size - *offset;
-    if (!xls_decode_rich_unicode(data + *offset, remaining, 2u,
-                                 &string, &consumed) ||
-        consumed > remaining ||
-        string.size > XLS_MAX_SHARED_STRING_BYTES -
-            reader->shared_string_bytes) {
-        xls_string_drop(&string);
-        return 0;
-    }
-    slot = &reader->shared_strings[reader->shared_string_count++];
-    *slot = string;
-    reader->shared_string_bytes += string.size;
-    *offset += consumed;
-    return 1;
-}
-
 typedef struct XlsSstSegment {
     const uint8_t *data;
     size_t size;
