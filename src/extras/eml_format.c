@@ -6,7 +6,7 @@
 #ifndef QUIREWISE_STANDALONE_EMAIL_PARSER
 #include "writer_registry.h"
 
-#include <quirewise/image/internal/image.h>
+#include "image_adapter.h"
 #endif
 
 #include <ctype.h>
