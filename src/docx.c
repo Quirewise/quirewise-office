@@ -1414,7 +1414,7 @@ static const QwProvider qw_docx_provider_descriptor = {
          QW_FEATURE_LINK | QW_FEATURE_METADATA,
      QW_TIER_T1, QW_QUALITY_A, qw_docx_write},
     {0, 0, 0, 0, 0, 0, 0},
-    {"conformance/docx", qw_docx_oracles, 2, "reports/docx.json"},
+    {"corpus/quirewise-office/docx@1.0", qw_docx_oracles, 2, "reports/quirewise-office/docx.json"},
     NULL,
     0};
 

@@ -52,7 +52,7 @@ int main(void)
 {
     QwOfficeDocument *document = NULL;
     QwConvertReport report;
-    QwConvertOptions options;
+    QwLegacyConvertOptions options;
     uint8_t *data;
     size_t data_size = 0u;
 
@@ -69,7 +69,7 @@ int main(void)
         fail("expected two worksheets");
 
     memset(&report, 0, sizeof(report));
-    options = (QwConvertOptions)QW_CONVERT_OPTIONS_INIT;
+    options = (QwLegacyConvertOptions)QW_LEGACY_CONVERT_OPTIONS_INIT;
     {
         uint8_t *output = NULL;
         size_t output_size = 0u;
@@ -83,7 +83,7 @@ int main(void)
             fail("default CSV write did not use the first worksheet");
         qwoffice_buffer_free(output);
     }
-    options = (QwConvertOptions)QW_CONVERT_OPTIONS_INIT;
+    options = (QwLegacyConvertOptions)QW_LEGACY_CONVERT_OPTIONS_INIT;
     options.sheet_index = 1u;
     memset(&report, 0, sizeof(report));
     {

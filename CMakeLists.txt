@@ -1,4 +1,4 @@
-﻿cmake_minimum_required(VERSION 3.21)
+cmake_minimum_required(VERSION 3.21)
 project(QuirewiseOffice VERSION 0.9.0 LANGUAGES C)
 
 option(QUIREWISE_BUILD_SHARED "Build Quirewise libraries as shared libraries" OFF)
@@ -112,14 +112,14 @@ if(QUIREWISE_OFFICE_ABSORBED)
         Quirewise::Core Quirewise::Types Quirewise::Archive Quirewise::Data Quirewise::Image)
     target_sources(quirewise_office PRIVATE
         $<TARGET_OBJECTS:quirewise_office_extras_impl>)
-    target_link_libraries(quirewise_office PRIVATE
-        $<BUILD_INTERFACE:Quirewise::Types>
-        $<BUILD_INTERFACE:Quirewise::Archive>
-        $<BUILD_INTERFACE:Quirewise::Data>
-        $<BUILD_INTERFACE:Quirewise::Image>)
 endif()
 
-target_link_libraries(quirewise_office PUBLIC Quirewise::Core)
+target_link_libraries(quirewise_office
+    PUBLIC Quirewise::Core Quirewise::Types)
+if(QUIREWISE_OFFICE_ABSORBED)
+    target_link_libraries(quirewise_office PRIVATE
+        Quirewise::Archive Quirewise::Data Quirewise::Image)
+endif()
 target_compile_definitions(quirewise_office PRIVATE QUIREWISE_OFFICE_BUILD=1)
 
 if(MSVC)
@@ -129,11 +129,16 @@ else()
         -Wshadow -Wstrict-prototypes -Wmissing-prototypes)
 endif()
 
+
 install(TARGETS quirewise_office EXPORT QuirewiseOfficeTargets
     ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
     LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}"
     RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
-install(DIRECTORY include/ DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}")
+install(DIRECTORY include/ DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
+    PATTERN "internal" EXCLUDE)
+install(FILES LICENSE THIRD_PARTY_NOTICES.md
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/doc/QuirewiseOffice")
+install(DIRECTORY LICENSES/ DESTINATION "${CMAKE_INSTALL_DATADIR}/doc/QuirewiseOffice/LICENSES")
 install(EXPORT QuirewiseOfficeTargets
     FILE QuirewiseOfficeTargets.cmake
     NAMESPACE Quirewise::
@@ -167,8 +172,8 @@ if(BUILD_TESTING)
     add_executable(quirewise_office_extras_test tests/office_extras_test.c)
     target_compile_features(quirewise_office_extras_test PRIVATE c_std_11)
     target_compile_definitions(quirewise_office_extras_test PRIVATE
-        QW_EXTRA_EML_FIXTURE="${CMAKE_CURRENT_SOURCE_DIR}/../quirewise-conformance/corpus/ci/office/attachments.eml"
-        QW_EXTRA_HWPX_FIXTURE="${CMAKE_CURRENT_SOURCE_DIR}/../quirewise-conformance/corpus/ci/office/align.hwpx")
+        QW_EXTRA_EML_FIXTURE="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/ci/office/attachments.eml"
+        QW_EXTRA_HWPX_FIXTURE="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/ci/office/align.hwpx")
     target_link_libraries(quirewise_office_extras_test PRIVATE Quirewise::Office Quirewise::Archive Quirewise::Image)
     add_test(NAME quirewise_office_extras COMMAND quirewise_office_extras_test)
     endif()
@@ -177,7 +182,4 @@ endif()
 if(QUIREWISE_BUILD_SHARED AND WIN32)
     set_target_properties(quirewise_office PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
 endif()
-
-
-
 

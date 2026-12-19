@@ -224,91 +224,6 @@ static int xls_decode_simple_unicode(const uint8_t *data, size_t data_size,
     return 1;
 }
 
-static int xls_decode_rich_unicode(const uint8_t *data, size_t data_size,
-                                   size_t count_bytes, XlsString *out,
-                                   size_t *out_consumed)
-{
-    size_t character_count;
-    size_t cursor;
-    size_t char_bytes = 0u;
-    size_t run_bytes = 0u;
-    size_t extension_bytes = 0u;
-    uint8_t flags;
-    int high_byte;
-    int rich;
-    int extended;
-    QwTextBuffer buffer;
-    if (!data || !out || (count_bytes != 1u && count_bytes != 2u) ||
-        data_size < count_bytes + 1u) return 0;
-    character_count = count_bytes == 1u ? data[0] : xls_u16(data);
-    flags = data[count_bytes];
-    high_byte = (flags & 0x01u) != 0u;
-    rich = (flags & 0x08u) != 0u;
-    extended = (flags & 0x04u) != 0u;
-    cursor = count_bytes + 1u;
-    if (rich) {
-        if (cursor + 2u > data_size) return 0;
-        run_bytes = (size_t)xls_u16(data + cursor) * 4u;
-        cursor += 2u;
-    }
-    if (extended) {
-        uint32_t extension_size;
-        if (cursor + 4u > data_size) return 0;
-        extension_size = xls_u32(data + cursor);
-        cursor += 4u;
-#if SIZE_MAX <= UINT32_MAX
-        if (extension_size > SIZE_MAX) return 0;
-#endif
-        extension_bytes = (size_t)extension_size;
-    }
-    memset(&buffer, 0, sizeof(buffer));
-    if (!xls_decode_characters(data + cursor, data_size - cursor,
-                               character_count, high_byte,
-                               &buffer, &char_bytes)) {
-        free(buffer.data);
-        return 0;
-    }
-    cursor += char_bytes;
-    if (run_bytes > data_size - cursor) {
-        free(buffer.data);
-        return 0;
-    }
-    cursor += run_bytes;
-    if (extension_bytes > data_size - cursor) {
-        free(buffer.data);
-        return 0;
-    }
-    cursor += extension_bytes;
-    out->data = buffer.data;
-    out->size = buffer.size;
-    if (out_consumed) *out_consumed = cursor;
-    return 1;
-}
-
-static int xls_add_shared_string(XlsReader *reader, const uint8_t *data,
-                                 size_t data_size, size_t *offset)
-{
-    XlsString string = {0};
-    size_t consumed = 0u;
-    size_t remaining;
-    XlsString *slot;
-    if (!reader || !offset || *offset > data_size) return 0;
-    remaining = data_size - *offset;
-    if (!xls_decode_rich_unicode(data + *offset, remaining, 2u,
-                                 &string, &consumed) ||
-        consumed > remaining ||
-        string.size > XLS_MAX_SHARED_STRING_BYTES -
-            reader->shared_string_bytes) {
-        xls_string_drop(&string);
-        return 0;
-    }
-    slot = &reader->shared_strings[reader->shared_string_count++];
-    *slot = string;
-    reader->shared_string_bytes += string.size;
-    *offset += consumed;
-    return 1;
-}
-
 typedef struct XlsSstSegment {
     const uint8_t *data;
     size_t size;
@@ -1138,7 +1053,7 @@ cleanup:
 
 static int xls_open_layout(const void *data, size_t size,
                            QwInputFormat input_format,
-                           const QwConvertOptions *options,
+                           const QwLegacyConvertOptions *options,
                            QwLayoutDocument *out_document,
                            QwConvertReport *report)
 {
@@ -1167,7 +1082,7 @@ static int xls_open_layout(const void *data, size_t size,
 
 static int xls_open_spreadsheet(const void *data, size_t size,
                                 QwInputFormat input_format,
-                                const QwConvertOptions *options,
+                                const QwLegacyConvertOptions *options,
                                 QwOfficeDocument *out_document,
                                 QwConvertReport *report)
 {

@@ -99,7 +99,7 @@ QwOfficeStatus qwoffice_sheet_merge_at(
  */
 QwOfficeStatus qwoffice_write_document(
     const QwOfficeDocument *document, QwOutputFormat output_format,
-    const QwConvertOptions *options, uint8_t **out_data, size_t *out_size,
+    const QwLegacyConvertOptions *options, uint8_t **out_data, size_t *out_size,
     QwConvertReport *report);
 
 /* Release a buffer returned by qw_spreadsheet_write_document(). */

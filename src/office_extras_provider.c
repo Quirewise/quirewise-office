@@ -177,7 +177,7 @@ static const QwProvider qw_office_extra_provider_descriptor = {
     {NULL, 0, QW_VIEW_MASK(QW_VIEW_FLOW), QW_VIEW_MASK(QW_VIEW_FLOW), 0,
      QW_TIER_T3, QW_QUALITY_C, NULL},
     {0, 0, 0, 0, 0, 0, 0},
-    {"conformance/office-extras", NULL, 0, "reports/office-extras.json"},
+    {"corpus/quirewise-office/office-extras@1.0", NULL, 0, "reports/quirewise-office/office-extras.json"},
     NULL,
     0};
 

@@ -1,0 +1,636 @@
+{
+ "schema_version": "1.0",
+ "description": "Quirewise corpus owned by quirewise-office.",
+ "entries": [
+  {
+   "id": "docx-01",
+   "url": "",
+   "license": "CC0-1.0",
+   "sha256": "6ecd1286382fe30709a69c84d646d56977de05fe3b28136a4c660bbf23f66fdf",
+   "size": 3437,
+   "format": "docx",
+   "category": "ci",
+   "pii": false,
+   "redistribution": "redistributable",
+   "acquired_from": "synthetic",
+   "notes": "DOCX：标题、样式 run、链接、嵌套列表、表格跨列、图片、分页、元数据",
+   "path": "tests/fixtures/basic.docx",
+   "expect": {
+    "read_ok": true,
+    "convert_targets": [
+     "txt"
+    ]
+   }
+  },
+  {
+   "id": "docx-02",
+   "url": "",
+   "license": "CC0-1.0",
+   "sha256": "d5edca2b4a89e28532de477419098de276b7b0b986711548d9aa13b44af7b2ee",
+   "size": 1062,
+   "format": "docx",
+   "category": "ci",
+   "pii": false,
+   "redistribution": "redistributable",
+   "acquired_from": "synthetic",
+   "notes": "DOCX：标题 + 两段正文",
+   "path": "tests/fixtures/simple.docx",
+   "expect": {
+    "read_ok": true,
+    "convert_targets": [
+     "txt"
+    ]
+   }
+  },
+  {
+   "id": "odt-01",
+   "url": "",
+   "license": "CC0-1.0",
+   "sha256": "5238fc3a4fc22cc2c54977fd6895af886033555f5564faa83bf64e774f14df08",
+   "size": 2385,
+   "format": "odt",
+   "category": "ci",
+   "pii": false,
+   "redistribution": "redistributable",
+   "acquired_from": "synthetic",
+   "notes": "ODT：标题、行内样式、链接、嵌套列表、表格表头与跨列、图片、分页、元数据",
+   "path": "tests/fixtures/basic.odt",
+   "expect": {
+    "read_ok": true,
+    "convert_targets": [
+     "txt"
+    ]
+   }
+  },
+  {
+   "id": "odt-02",
+   "url": "",
+   "license": "CC0-1.0",
+   "sha256": "e56c1291f34505c69aa8a1c0593c1aace249fc15890d325208d3a855543f050c",
+   "size": 794,
+   "format": "odt",
+   "category": "ci",
+   "pii": false,
+   "redistribution": "redistributable",
+   "acquired_from": "synthetic",
+   "notes": "ODT：标题 + 两段正文",
+   "path": "tests/fixtures/simple.odt",
+   "expect": {
+    "read_ok": true,
+    "convert_targets": [
+     "txt"
+    ]
+   }
+  },
+  {
+   "id": "pptx-01",
+   "url": "",
+   "license": "CC0-1.0",
+   "sha256": "bdd52137b018c6ebe7f7dbaa975e775343463b1e791d1c5f4d38bff7c00473db",
+   "size": 4340,
+   "format": "pptx",
+   "category": "ci",
+   "pii": false,
+   "redistribution": "redistributable",
+   "acquired_from": "synthetic",
+   "notes": "PPTX：两页、标题/正文/样式 run、项目符号、表格、图片、组合形状、元数据",
+   "path": "tests/fixtures/basic.pptx",
+   "expect": {
+    "read_ok": true,
+    "convert_targets": [
+     "txt"
+    ]
+   }
+  },
+  {
+   "id": "pptx-02",
+   "url": "",
+   "license": "CC0-1.0",
+   "sha256": "862f73aa1fdd085978f45c1908907386af2450ae888fe935f5dee8c624eb1078",
+   "size": 1951,
+   "format": "pptx",
+   "category": "ci",
+   "pii": false,
+   "redistribution": "redistributable",
+   "acquired_from": "synthetic",
+   "notes": "PPTX：单页标题 + 两段正文",
+   "path": "tests/fixtures/simple.pptx",
+   "expect": {
+    "read_ok": true,
+    "convert_targets": [
+     "txt"
+    ]
+   }
+  },
+  {
+   "id": "xlsx-01",
+   "url": "",
+   "license": "CC0-1.0",
+   "sha256": "aca60e841f15429f31b48dcafa4e7495eab800fef8b68d035f10a16ec564a27f",
+   "size": 3305,
+   "format": "xlsx",
+   "category": "ci",
+   "pii": false,
+   "redistribution": "redistributable",
+   "acquired_from": "synthetic",
+   "notes": "XLSX：两个工作表、共享/内联字符串、数字、布尔、日期（内置+自定义）、公式、错误、合并单元格",
+   "path": "tests/fixtures/basic.xlsx",
+   "expect": {
+    "read_ok": true,
+    "convert_targets": [
+     "txt"
+    ]
+   }
+  },
+  {
+   "id": "xlsx-02",
+   "url": "",
+   "license": "CC0-1.0",
+   "sha256": "c68c6fe5ce4eeabb42505e03bcd7a28d28c5c86a9372037ea993e41dd667322d",
+   "size": 1702,
+   "format": "xlsx",
+   "category": "ci",
+   "pii": false,
+   "redistribution": "redistributable",
+   "acquired_from": "synthetic",
+   "notes": "XLSX：单表两行文本 + 数字",
+   "path": "tests/fixtures/simple.xlsx",
+   "expect": {
+    "read_ok": true,
+    "convert_targets": [
+     "txt"
+    ]
+   }
+  },
+  {
+   "id": "ods-01",
+   "url": "",
+   "license": "CC0-1.0",
+   "sha256": "977491748dc222c89704623f5d091f2ad661b1dbf75bbe440aacb689b21d1908",
+   "size": 1351,
+   "format": "ods",
+   "category": "ci",
+   "pii": false,
+   "redistribution": "redistributable",
+   "acquired_from": "synthetic",
+   "notes": "ODS：两个表、字符串/数字/布尔/日期、公式、跨列合并",
+   "path": "tests/fixtures/basic.ods",
+   "expect": {
+    "read_ok": true,
+    "convert_targets": [
+     "txt"
+    ]
+   }
+  },
+  {
+   "id": "ods-02",
+   "url": "",
+   "license": "CC0-1.0",
+   "sha256": "2e146644cb4c3ba73ccfa5354e3184951352f26af2ef186fe29a04ee73063d3c",
+   "size": 821,
+   "format": "ods",
+   "category": "ci",
+   "pii": false,
+   "redistribution": "redistributable",
+   "acquired_from": "synthetic",
+   "notes": "ODS：单表文本 + 数字",
+   "path": "tests/fixtures/simple.ods",
+   "expect": {
+    "read_ok": true,
+    "convert_targets": [
+     "txt"
+    ]
+   }
+  },
+  {
+   "id": "odp-01",
+   "url": "",
+   "license": "CC0-1.0",
+   "sha256": "decaeec15e368edf8c7c25c1faff99c7e7f878319d7e668cdf8c75332fee6e78",
+   "size": 2127,
+   "format": "odp",
+   "category": "ci",
+   "pii": false,
+   "redistribution": "redistributable",
+   "acquired_from": "synthetic",
+   "notes": "ODP：两页、标题/正文文本框、行内样式、图片、页面尺寸与元数据",
+   "path": "tests/fixtures/basic.odp",
+   "expect": {
+    "read_ok": true,
+    "convert_targets": [
+     "txt"
+    ]
+   }
+  },
+  {
+   "id": "odp-02",
+   "url": "",
+   "license": "CC0-1.0",
+   "sha256": "5cafbadb60279506ad444e0ddffa30e6f592a0cc49d2a4bdd8aaa9d8df472c5d",
+   "size": 917,
+   "format": "odp",
+   "category": "ci",
+   "pii": false,
+   "redistribution": "redistributable",
+   "acquired_from": "synthetic",
+   "notes": "ODP：单页标题 + 两段正文",
+   "path": "tests/fixtures/simple.odp",
+   "expect": {
+    "read_ok": true,
+    "convert_targets": [
+     "txt"
+    ]
+   }
+  },
+  {
+   "id": "docx-damaged-01",
+   "url": "",
+   "license": "CC0-1.0",
+   "sha256": "c80ceeb2fbc6dd784076bc1fd1d385165a24411820aa3c09c3525f9917b49853",
+   "size": 3451,
+   "format": "docx",
+   "category": "damaged",
+   "pii": false,
+   "redistribution": "redistributable",
+   "acquired_from": "synthetic",
+   "notes": "DOCX 主部件移到 word/backup/document.xml；R1 扫描重定位",
+   "path": "tests/fixtures/relocated_document.docx",
+   "expect": {
+    "read_ok": false,
+    "repair_level": "R1",
+    "repair_ok": true,
+    "convert_targets": []
+   }
+  },
+  {
+   "id": "docx-damaged-02",
+   "url": "",
+   "license": "CC0-1.0",
+   "sha256": "d23a9202b5462f619ca1c797160c4a16ee738147f7d7c3bf9fd449bab0f42b37",
+   "size": 1724,
+   "format": "docx",
+   "category": "damaged",
+   "pii": false,
+   "redistribution": "redistributable",
+   "acquired_from": "synthetic",
+   "notes": "DOCX document.xml 损坏；R2 从剩余 XML 打捞文本",
+   "path": "tests/fixtures/broken_xml.docx",
+   "expect": {
+    "read_ok": false,
+    "repair_level": "R2",
+    "repair_ok": true,
+    "convert_targets": []
+   }
+  },
+  {
+   "id": "odt-damaged-01",
+   "url": "",
+   "license": "CC0-1.0",
+   "sha256": "3479f2966359b5f9dab20f7432d3bc87f31fc7268b15749a7a5b6b0bd241afae",
+   "size": 2399,
+   "format": "odt",
+   "category": "damaged",
+   "pii": false,
+   "redistribution": "redistributable",
+   "acquired_from": "synthetic",
+   "notes": "ODT content.xml 移到 backup/content.xml；R1 扫描重定位",
+   "path": "tests/fixtures/relocated_content.odt",
+   "expect": {
+    "read_ok": false,
+    "repair_level": "R1",
+    "repair_ok": true,
+    "convert_targets": []
+   }
+  },
+  {
+   "id": "odt-damaged-02",
+   "url": "",
+   "license": "CC0-1.0",
+   "sha256": "c089f3eda2ed784bd5a35191ee7082b877d17886d45b07d8a15bcd7f79765d7c",
+   "size": 1302,
+   "format": "odt",
+   "category": "damaged",
+   "pii": false,
+   "redistribution": "redistributable",
+   "acquired_from": "synthetic",
+   "notes": "ODT content.xml 损坏；R2 打捞文本",
+   "path": "tests/fixtures/broken_xml.odt",
+   "expect": {
+    "read_ok": false,
+    "repair_level": "R2",
+    "repair_ok": true,
+    "convert_targets": []
+   }
+  },
+  {
+   "id": "pptx-damaged-01",
+   "url": "",
+   "license": "CC0-1.0",
+   "sha256": "41d4f7bf3e6353d9443096590fee22ef7c5140c388041898d77dae1036a192de",
+   "size": 4354,
+   "format": "pptx",
+   "category": "damaged",
+   "pii": false,
+   "redistribution": "redistributable",
+   "acquired_from": "synthetic",
+   "notes": "PPTX presentation.xml 重定位；R1 扫描重定位",
+   "path": "tests/fixtures/relocated_presentation.pptx",
+   "expect": {
+    "read_ok": false,
+    "repair_level": "R1",
+    "repair_ok": true,
+    "convert_targets": []
+   }
+  },
+  {
+   "id": "pptx-damaged-02",
+   "url": "",
+   "license": "CC0-1.0",
+   "sha256": "36787229de0a87e1bb2d1470e1d0a1016ca44d484403a397801ec87a50b0391b",
+   "size": 2571,
+   "format": "pptx",
+   "category": "damaged",
+   "pii": false,
+   "redistribution": "redistributable",
+   "acquired_from": "synthetic",
+   "notes": "PPTX slide XML 损坏；R2 打捞幻灯片文本",
+   "path": "tests/fixtures/broken_slide.pptx",
+   "expect": {
+    "read_ok": false,
+    "repair_level": "R2",
+    "repair_ok": true,
+    "convert_targets": []
+   }
+  },
+  {
+   "id": "odp-damaged-01",
+   "url": "",
+   "license": "CC0-1.0",
+   "sha256": "33acca5abcf522dc228f3fde53e58f46abbf1417611e43878f61f1c4a5a1e533",
+   "size": 2141,
+   "format": "odp",
+   "category": "damaged",
+   "pii": false,
+   "redistribution": "redistributable",
+   "acquired_from": "synthetic",
+   "notes": "ODP content.xml 重定位；R1 扫描重定位",
+   "path": "tests/fixtures/relocated_content.odp",
+   "expect": {
+    "read_ok": false,
+    "repair_level": "R1",
+    "repair_ok": true,
+    "convert_targets": []
+   }
+  },
+  {
+   "id": "odp-damaged-02",
+   "url": "",
+   "license": "CC0-1.0",
+   "sha256": "78927d9996bc9e8ad1ea15e0a21ae4ff20aae05dd40bca244f9384d1fcb4d2cf",
+   "size": 1098,
+   "format": "odp",
+   "category": "damaged",
+   "pii": false,
+   "redistribution": "redistributable",
+   "acquired_from": "synthetic",
+   "notes": "ODP content.xml 损坏；R2 打捞文本",
+   "path": "tests/fixtures/broken_xml.odp",
+   "expect": {
+    "read_ok": false,
+    "repair_level": "R2",
+    "repair_ok": true,
+    "convert_targets": []
+   }
+  },
+  {
+   "id": "xlsx-damaged-01",
+   "url": "",
+   "license": "CC0-1.0",
+   "sha256": "ee92642cf7840fbb1f3a49bb2fde1983679575e5d2797810031e358fb6a26a24",
+   "size": 3319,
+   "format": "xlsx",
+   "category": "damaged",
+   "pii": false,
+   "redistribution": "redistributable",
+   "acquired_from": "synthetic",
+   "notes": "XLSX workbook.xml 重定位；R1 扫描重定位",
+   "path": "tests/fixtures/relocated_workbook.xlsx",
+   "expect": {
+    "read_ok": false,
+    "repair_level": "R1",
+    "repair_ok": true,
+    "convert_targets": []
+   }
+  },
+  {
+   "id": "xlsx-damaged-02",
+   "url": "",
+   "license": "CC0-1.0",
+   "sha256": "dc30c7e6514e86dfd550c5353b0bf2859e8ed73d70b43a1ae3087204f1d91073",
+   "size": 2318,
+   "format": "xlsx",
+   "category": "damaged",
+   "pii": false,
+   "redistribution": "redistributable",
+   "acquired_from": "synthetic",
+   "notes": "XLSX sheet XML 损坏；R2 打捞单元格文本",
+   "path": "tests/fixtures/broken_sheet.xlsx",
+   "expect": {
+    "read_ok": false,
+    "repair_level": "R2",
+    "repair_ok": true,
+    "convert_targets": []
+   }
+  },
+  {
+   "id": "ods-damaged-01",
+   "url": "",
+   "license": "CC0-1.0",
+   "sha256": "e5725aab2e7c27874626fe144a075f558b872adc7dff1168f06f398e01fc75d8",
+   "size": 1365,
+   "format": "ods",
+   "category": "damaged",
+   "pii": false,
+   "redistribution": "redistributable",
+   "acquired_from": "synthetic",
+   "notes": "ODS content.xml 重定位；R1 扫描重定位",
+   "path": "tests/fixtures/relocated_content.ods",
+   "expect": {
+    "read_ok": false,
+    "repair_level": "R1",
+    "repair_ok": true,
+    "convert_targets": []
+   }
+  },
+  {
+   "id": "ods-damaged-02",
+   "url": "",
+   "license": "CC0-1.0",
+   "sha256": "f8826560ad9df57adf6682f369dbae4beb9ce36ebaf43d9a3883dadbf23ba62c",
+   "size": 977,
+   "format": "ods",
+   "category": "damaged",
+   "pii": false,
+   "redistribution": "redistributable",
+   "acquired_from": "synthetic",
+   "notes": "ODS content.xml 损坏；R2 打捞文本",
+   "path": "tests/fixtures/broken_xml.ods",
+   "expect": {
+    "read_ok": false,
+    "repair_level": "R2",
+    "repair_ok": true,
+    "convert_targets": []
+   }
+  },
+  {
+   "id": "negative-docx-01",
+   "url": "",
+   "license": "CC0-1.0",
+   "sha256": "426a62e9dcdb5c54f1524fb6f1399a08d466ecfccfe67aa6699c06312b92565e",
+   "size": 30,
+   "format": "docx",
+   "category": "damaged",
+   "pii": false,
+   "redistribution": "redistributable",
+   "acquired_from": "synthetic",
+   "notes": "非 DOCX 字节；R1 必须显式失败",
+   "path": "tests/fixtures/damaged/negative/not-a-docx.docx",
+   "expect": {
+    "read_ok": false,
+    "repair_level": "R1",
+    "repair_ok": false,
+    "convert_targets": []
+   }
+  },
+  {
+   "id": "sheet-csv-01",
+   "url": "",
+   "license": "CC0-1.0",
+   "sha256": "ccfebb8dffeb2a8b5c9f23f62e1241a36d71deea8d4666ce49dcc36b96c8a415",
+   "size": 55,
+   "format": "csv",
+   "category": "ci",
+   "pii": false,
+   "redistribution": "redistributable",
+   "acquired_from": "synthetic",
+   "notes": "v0.4 spreadsheet provider: quoted CSV",
+   "path": "tests/fixtures/ci/spreadsheet/sample.csv",
+   "expect": {
+    "read_ok": true,
+    "convert_targets": [
+     "csv",
+     "tsv"
+    ]
+   }
+  },
+  {
+   "id": "sheet-xls-01",
+   "url": "",
+   "license": "CC0-1.0",
+   "sha256": "a7da4a9208468636d5bfab2f881bddc9f0f2a72e66825a5ea3a05e8e44d79e92",
+   "size": 5632,
+   "format": "xls",
+   "category": "ci",
+   "pii": false,
+   "redistribution": "redistributable",
+   "acquired_from": "synthetic",
+   "notes": "v0.4 spreadsheet provider: BIFF8 merged cells",
+   "path": "tests/fixtures/ci/spreadsheet/merged.xls",
+   "expect": {
+    "read_ok": true,
+    "convert_targets": [
+     "csv",
+     "tsv"
+    ]
+   }
+  },
+  {
+   "id": "office-eml-01",
+   "url": "",
+   "license": "CC0-1.0",
+   "sha256": "1e87cf9ca7690f67ff2fe7c80ca70db16d7bd0d45022a902b83e2381b18615dc",
+   "size": 838,
+   "format": "eml",
+   "category": "ci",
+   "pii": false,
+   "redistribution": "redistributable",
+   "acquired_from": "synthetic",
+   "notes": "v0.4 office extras: EML with attachments",
+   "path": "tests/fixtures/ci/office/attachments.eml",
+   "expect": {
+    "read_ok": true,
+    "convert_targets": [
+     "txt",
+     "html",
+     "md"
+    ]
+   }
+  },
+  {
+   "id": "office-hwpx-01",
+   "url": "",
+   "license": "CC0-1.0",
+   "sha256": "a86cb3e2ecb7c5c10338263332d2bc6428c950c67f88713fb3ea61aeb0eed3b3",
+   "size": 1767,
+   "format": "hwpx",
+   "category": "ci",
+   "pii": false,
+   "redistribution": "redistributable",
+   "acquired_from": "synthetic",
+   "notes": "v0.4 office extras: HWPX alignment fixture",
+   "path": "tests/fixtures/ci/office/align.hwpx",
+   "expect": {
+    "read_ok": true,
+    "convert_targets": [
+     "txt",
+     "html",
+     "md"
+    ]
+   }
+  },
+  {
+   "id": "real-docx-poi",
+   "url": "https://raw.githubusercontent.com/apache/poi/trunk/test-data/document/sample.docx",
+   "license": "Apache-2.0",
+   "sha256": "be4fc1bf778ad8183f714e09b9df40669de34e9ecbc3adecfc8953f00749036f",
+   "size": 14860,
+   "format": "docx",
+   "category": "real",
+   "pii": false,
+   "redistribution": "redistributable",
+   "acquired_from": "open-web",
+   "notes": "Apache POI real DOCX sample",
+   "path": "tests/fixtures/real/office/sample.docx",
+   "expect": {
+    "read_ok": true,
+    "convert_targets": [
+     "docx",
+     "html",
+     "txt",
+     "pdf"
+    ]
+   }
+  },
+  {
+   "id": "real-xls-poi",
+   "url": "https://raw.githubusercontent.com/apache/poi/trunk/test-data/spreadsheet/Simple.xls",
+   "license": "Apache-2.0",
+   "sha256": "2b5ec8298bacffdca61c50f6f7607da0a4e63cf76fa011c62f203e6a66bc072a",
+   "size": 13824,
+   "format": "xls",
+   "category": "real",
+   "pii": false,
+   "redistribution": "redistributable",
+   "acquired_from": "open-web",
+   "notes": "Apache POI real BIFF8 XLS sample",
+   "path": "tests/fixtures/real/sheet/Simple.xls",
+   "expect": {
+    "read_ok": true,
+    "convert_targets": [
+     "csv",
+     "tsv"
+    ]
+   }
+  }
+ ]
+}

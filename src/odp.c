@@ -967,7 +967,7 @@ static const QwProvider qw_odp_provider_descriptor = {
      qw_odp_read},
     {NULL, 0, 0, 0, 0, QW_TIER_T3, QW_QUALITY_C, NULL},
     {0, 0, 0, 0, 0, 0, 0},
-    {"conformance/odp", qw_odp_oracles, 2, "reports/odp.json"},
+    {"corpus/quirewise-office/odp@1.0", qw_odp_oracles, 2, "reports/quirewise-office/odp.json"},
     NULL,
     0};
 

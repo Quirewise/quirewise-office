@@ -157,7 +157,7 @@ static const QwProvider test_writer = {
      QW_VIEW_MASK(QW_VIEW_FLOW), QW_FEATURE_TEXT | QW_FEATURE_LAYOUT,
      QW_TIER_T2, QW_QUALITY_B, test_writer_run},
     {0, 0, 0, 0, 0, 0},
-    {"conformance/docx", NULL, 0, "reports/docx.json"},
+    {"corpus/quirewise-office/docx@1.0", NULL, 0, "reports/quirewise-office/docx.json"},
     NULL,
     0};
 

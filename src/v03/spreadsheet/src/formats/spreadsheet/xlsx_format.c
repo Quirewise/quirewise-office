@@ -1093,7 +1093,7 @@ static void xlsx_layout_dispose(void *context)
 
 static int xlsx_open_layout(const void *data, size_t size,
                             QwInputFormat input_format,
-                            const QwConvertOptions *options,
+                            const QwLegacyConvertOptions *options,
                             QwLayoutDocument *out_document,
                             QwConvertReport *report)
 {
@@ -1119,7 +1119,7 @@ static int xlsx_open_layout(const void *data, size_t size,
 
 static int xlsx_open_spreadsheet(const void *data, size_t size,
                                  QwInputFormat input_format,
-                                 const QwConvertOptions *options,
+                                 const QwLegacyConvertOptions *options,
                                  QwOfficeDocument *out_document,
                                  QwConvertReport *report)
 {

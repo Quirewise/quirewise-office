@@ -14,7 +14,13 @@ extern "C" {
 /*! Shared conversion types.
  *
  * The function surface that used to live here was never implemented and is
- * removed; these are the types the extras headers still exchange. */
+ * removed; these are the types the extras headers still exchange.
+ *
+ * This header re-exports quirewise/types/format.h, including the legacy
+ * conversion options type QwLegacyConvertOptions (the former QwConvertOptions
+ * name; see the types package migration note). Core's QwConvertOptions from
+ * quirewise/core/core.h is a separate type; this header and core/core.h can be
+ * included together in either order. */
 
 /*! A top-down 8-bit raster page: channels is 1 (gray) or 3 (RGB). */
 typedef struct QwRasterPage {

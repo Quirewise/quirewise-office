@@ -694,7 +694,7 @@ static const QwProvider qw_ods_provider_descriptor = {
      QW_QUALITY_A, QW_REPAIR_MASK_R1 | QW_REPAIR_MASK_R2, qw_ods_read},
     {NULL, 0, 0, 0, 0, QW_TIER_T3, QW_QUALITY_C, NULL},
     {0, 0, 0, 0, 0, 0, 0},
-    {"conformance/ods", qw_ods_oracles, 2, "reports/ods.json"},
+    {"corpus/quirewise-office/ods@1.0", qw_ods_oracles, 2, "reports/quirewise-office/ods.json"},
     NULL,
     0};
 

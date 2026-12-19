@@ -433,7 +433,7 @@ static void csv_layout_dispose(void *context)
 static int csv_open_layout(const void *input,
                            size_t size,
                            QwInputFormat input_format,
-                           const QwConvertOptions *options,
+                           const QwLegacyConvertOptions *options,
                            QwLayoutDocument *out_document,
                            QwConvertReport *report)
 {
@@ -470,7 +470,7 @@ static int csv_open_layout(const void *input,
 
 static int csv_open_spreadsheet(const void *input, size_t size,
                                 QwInputFormat input_format,
-                                const QwConvertOptions *options,
+                                const QwLegacyConvertOptions *options,
                                 QwOfficeDocument *out_document,
                                 QwConvertReport *report)
 {
@@ -500,7 +500,7 @@ static int csv_open_spreadsheet(const void *input, size_t size,
 #ifndef QUIREWISE_OFFICE_STANDALONE_SPREADSHEET
 static int csv_convert_to_pdf(const void *input,
                               size_t size,
-                              const QwConvertOptions *options,
+                              const QwLegacyConvertOptions *options,
                               uint8_t **out_pdf,
                               size_t *out_size,
                               QwConvertReport *report)

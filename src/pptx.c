@@ -1402,7 +1402,7 @@ static const QwProvider qw_pptx_provider_descriptor = {
      qw_pptx_read},
     {NULL, 0, 0, 0, 0, QW_TIER_T3, QW_QUALITY_C, NULL},
     {0, 0, 0, 0, 0, 0, 0},
-    {"conformance/pptx", qw_pptx_oracles, 2, "reports/pptx.json"},
+    {"corpus/quirewise-office/pptx@1.0", qw_pptx_oracles, 2, "reports/quirewise-office/pptx.json"},
     NULL,
     0};
 

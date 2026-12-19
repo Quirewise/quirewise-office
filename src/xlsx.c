@@ -1006,7 +1006,7 @@ static const QwProvider qw_xlsx_provider_descriptor = {
      QW_QUALITY_A, QW_REPAIR_MASK_R1 | QW_REPAIR_MASK_R2, qw_xlsx_read},
     {NULL, 0, 0, 0, 0, QW_TIER_T3, QW_QUALITY_C, NULL},
     {0, 0, 0, 0, 0, 0, 0},
-    {"conformance/xlsx", qw_xlsx_oracles, 2, "reports/xlsx.json"},
+    {"corpus/quirewise-office/xlsx@1.0", qw_xlsx_oracles, 2, "reports/quirewise-office/xlsx.json"},
     NULL,
     0};
 

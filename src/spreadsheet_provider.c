@@ -421,7 +421,7 @@ static int qw_sheet_write_as(const QwDocument *document,
          QW_VIEW_MASK(QW_VIEW_SHEET), QW_FEATURE_TABLE, QW_TIER_T2,           \
          QW_QUALITY_B, qw_sheet_write_##name},                                \
         {0, 0, 0, 0, 0, 0, 0},                                                \
-        {"conformance/spreadsheet", NULL, 0, "reports/spreadsheet.json"},     \
+        {"corpus/quirewise-office/spreadsheet@1.0", NULL, 0, "reports/quirewise-office/spreadsheet.json"},     \
         NULL, 0};
 
 QW_SHEET_WRITE_PROVIDER(csv, "csv", "csv")
@@ -438,7 +438,7 @@ static const QwProvider qw_sheet_provider_descriptor = {
     {NULL, 0, QW_VIEW_MASK(QW_VIEW_SHEET), QW_VIEW_MASK(QW_VIEW_SHEET), 0,
      QW_TIER_T3, QW_QUALITY_C, NULL},
     {0, 0, 0, 0, 0, 0, 0},
-    {"conformance/spreadsheet", NULL, 0, "reports/spreadsheet.json"},
+    {"corpus/quirewise-office/spreadsheet@1.0", NULL, 0, "reports/quirewise-office/spreadsheet.json"},
     qw_sheet_magic,
     sizeof(qw_sheet_magic) / sizeof(qw_sheet_magic[0])};
 
