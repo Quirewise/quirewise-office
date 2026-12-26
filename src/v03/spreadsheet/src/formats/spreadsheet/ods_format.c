@@ -334,6 +334,19 @@ static int ods_read_cell_model(OdsReader *reader, QwXmlNode *cell,
             }
         }
         kind = QWOFFICE_VALUE_STRING;
+        if (formula && formula[0] && value != NULL) {
+            static const char *const errors[] = {
+                "#DIV/0!", "#N/A", "#NAME?", "#NULL!", "#NUM!", "#REF!", "#VALUE!"
+            };
+            size_t ei;
+            for (ei = 0u; ei < sizeof(errors) / sizeof(errors[0]); ++ei) {
+                if (value_size == strlen(errors[ei]) &&
+                    memcmp(value, errors[ei], value_size) == 0) {
+                    kind = QWOFFICE_VALUE_ERROR;
+                    break;
+                }
+            }
+        }
     } else if (!type) {
         if (!ods_collect_cell_text(reader, cell, &text, &has_paragraphs))
             goto unsupported_or_error;
