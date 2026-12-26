@@ -1,5 +1,6 @@
 /* M5-C spreadsheet baseline probe: typed cells, formulas, merges and writeback. */
 #include <quirewise/office/internal/spreadsheet.h>
+#include "../src/v03/spreadsheet/src/core/spreadsheet_document.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -113,6 +114,61 @@ static void probe(const char *name, QwOfficeFormat fmt, QwOutputFormat outfmt) {
 }
 
 int main(void) {
+    {
+        QwOfficeDocument doc;
+        QwOfficeDocument *round = NULL;
+        QwInputFormat input = (QwInputFormat)QW_FORMAT_XLSX;
+        size_t si = 0u, size = 0u, i;
+        static const uint8_t sheet_name[] = "M5";
+        static const uint8_t bool_formula[] = "TRUE()";
+        static const uint8_t str_formula[] = "A1&\"<x>\"";
+        static const uint8_t error_formula[] = "NA()";
+        uint8_t *out = NULL;
+        QwConvertReport report;
+        printf("case=constructed-xlsx-formula-cache-types\n");
+        memset(&doc, 0, sizeof(doc)); memset(&report, 0, sizeof(report));
+        qwoffice_document_init(&doc, input);
+        expect(qwoffice_document_add_sheet(&doc, sheet_name, 2u, &si) != 0 &&
+               qwoffice_document_add_cell(&doc, 0u, 0u, 0u, QWOFFICE_VALUE_BOOLEAN,
+                   (const uint8_t *)"1", 1u, bool_formula, sizeof(bool_formula) - 1u) != 0 &&
+               qwoffice_document_add_cell(&doc, 0u, 1u, 0u, QWOFFICE_VALUE_STRING,
+                   (const uint8_t *)"a&<b>", 5u, str_formula, sizeof(str_formula) - 1u) != 0 &&
+               qwoffice_document_add_cell(&doc, 0u, 2u, 0u, QWOFFICE_VALUE_ERROR,
+                   (const uint8_t *)"#N/A", 4u, error_formula, sizeof(error_formula) - 1u) != 0,
+               "construct formula-cache document");
+        expect(qwoffice_write_document(&doc, QW_FORMAT_XLSX, NULL, &out, &size, &report) ==
+                   QWOFFICE_OK && out != NULL && size > 0u, "write formula-cache XLSX");
+        if (out != NULL) {
+            const QwOfficeSheet *s;
+            expect(qwoffice_parse(QWOFFICE_FORMAT_XLSX, out, size, &round) == QWOFFICE_OK &&
+                       round != NULL && qwoffice_sheet_count(round) == 1u,
+                   "reparse formula-cache XLSX");
+            s = round ? qwoffice_sheet_at(round, 0u) : NULL;
+            expect(s != NULL && qwoffice_cell_count(s) == 3u, "three formula cells survive");
+            if (s != NULL && qwoffice_cell_count(s) == 3u) {
+                const QwOfficeCellView *W = NULL;
+                const QwOfficeCellKind kinds[3] = {QWOFFICE_CELL_BOOLEAN, QWOFFICE_CELL_STRING, QWOFFICE_CELL_ERROR};
+                const char *vals[3] = {"1", "a&<b>", "#N/A"};
+                const char *forms[3] = {"TRUE()", "A1&\"<x>\"", "NA()"};
+                for (i = 0u; i < 3u; ++i) {
+                    QwOfficeCellView c;
+                    memset(&c, 0, sizeof(c));
+                    qwoffice_cell_at(s, i, &c);
+                    printf(" formula cell %zu kind=%d val=[%.*s] formula=[%.*s]\n", i,
+                           (int)c.kind, (int)c.value_size, c.value ? (const char *)c.value : "",
+                           (int)c.formula_size, c.formula ? (const char *)c.formula : "");
+                    expect(qwoffice_cell_at(s, i, &c) == QWOFFICE_OK && c.kind == kinds[i] &&
+                           c.value_size == strlen(vals[i]) && memcmp(c.value, vals[i], c.value_size) == 0 &&
+                           c.formula_size == strlen(forms[i]) &&
+                           memcmp(c.formula, forms[i], c.formula_size) == 0,
+                           "typed cached formula value/formula survive");
+                }
+                (void)W;
+            }
+        }
+        qwoffice_buffer_free(out); qwoffice_document_free(round);
+        qwoffice_document_dispose(&doc);
+    }
     probe("basic.xlsx", QWOFFICE_FORMAT_XLSX, QW_FORMAT_XLSX);
     probe("basic.ods", QWOFFICE_FORMAT_ODS, QW_FORMAT_ODS);
     printf("m5_spreadsheet_roundtrip_test: failures=%d\n", failures);

@@ -180,13 +180,34 @@ static int xlsx_append_cell(SpreadsheetOutput *out, const CellRef *ref,
     }
     if (cell->value_kind == QWOFFICE_VALUE_BOOLEAN) {
         int truth = cell->value_size && cell->value_utf8[0] == '1';
+        if (cell->formula_utf8 != NULL && cell->formula_size != 0u) {
+            return output_text(out, "\" t=\"b\"><f>") &&
+                   output_escape_xml(out, cell->formula_utf8, cell->formula_size) &&
+                   output_text(out, "</f><v>") &&
+                   output_text(out, truth ? "1" : "0") &&
+                   output_text(out, "</v></c>");
+        }
         return output_text(out, "\" t=\"b\"><v>") &&
                output_text(out, truth ? "1" : "0") &&
                output_text(out, "</v></c>");
     }
     if (cell->value_kind == QWOFFICE_VALUE_EMPTY) return 1;
     if (cell->value_kind == QWOFFICE_VALUE_ERROR) {
+        if (cell->formula_utf8 != NULL && cell->formula_size != 0u) {
+            return output_text(out, "\" t=\"e\"><f>") &&
+                   output_escape_xml(out, cell->formula_utf8, cell->formula_size) &&
+                   output_text(out, "</f><v>") &&
+                   output_escape_xml(out, cell->value_utf8, cell->value_size) &&
+                   output_text(out, "</v></c>");
+        }
         return output_text(out, "\" t=\"e\"><v>") &&
+               output_escape_xml(out, cell->value_utf8, cell->value_size) &&
+               output_text(out, "</v></c>");
+    }
+    if (cell->formula_utf8 != NULL && cell->formula_size != 0u) {
+        return output_text(out, "\" t=\"str\"><f>") &&
+               output_escape_xml(out, cell->formula_utf8, cell->formula_size) &&
+               output_text(out, "</f><v>") &&
                output_escape_xml(out, cell->value_utf8, cell->value_size) &&
                output_text(out, "</v></c>");
     }
