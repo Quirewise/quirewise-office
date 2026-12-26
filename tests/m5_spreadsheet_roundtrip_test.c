@@ -125,6 +125,7 @@ int main(void) {
         static const uint8_t error_formula[] = "NA()";
         static const uint8_t date_formula[] = "DATE(2024;2;29)+TIME(23;59;59.5)";
         static const uint8_t date_value[] = "2024-02-29T23:59:59.500";
+        static const uint8_t date_only_value[] = "2025-01-01T00:00:00.000";
         uint8_t *out = NULL;
         QwConvertReport report;
         printf("case=constructed-xlsx-formula-cache-types\n");
@@ -138,7 +139,9 @@ int main(void) {
                qwoffice_document_add_cell(&doc, 0u, 2u, 0u, QWOFFICE_VALUE_ERROR,
                    (const uint8_t *)"#N/A", 4u, error_formula, sizeof(error_formula) - 1u) != 0 &&
                qwoffice_document_add_cell(&doc, 0u, 3u, 0u, QWOFFICE_VALUE_DATE_TIME,
-                   date_value, sizeof(date_value) - 1u, date_formula, sizeof(date_formula) - 1u) != 0,
+                   date_value, sizeof(date_value) - 1u, date_formula, sizeof(date_formula) - 1u) != 0 &&
+               qwoffice_document_add_cell(&doc, 0u, 4u, 0u, QWOFFICE_VALUE_DATE_TIME,
+                   date_only_value, sizeof(date_only_value) - 1u, NULL, 0u) != 0,
                "construct formula-cache document");
         expect(qwoffice_write_document(&doc, QW_FORMAT_XLSX, NULL, &out, &size, &report) ==
                    QWOFFICE_OK && out != NULL && size > 0u, "write formula-cache XLSX");
@@ -148,13 +151,13 @@ int main(void) {
                        round != NULL && qwoffice_sheet_count(round) == 1u,
                    "reparse formula-cache XLSX");
             s = round ? qwoffice_sheet_at(round, 0u) : NULL;
-            expect(s != NULL && qwoffice_cell_count(s) == 4u, "four formula cells survive");
-            if (s != NULL && qwoffice_cell_count(s) == 4u) {
+            expect(s != NULL && qwoffice_cell_count(s) == 5u, "five typed formula/date cells survive");
+            if (s != NULL && qwoffice_cell_count(s) == 5u) {
                 const QwOfficeCellView *W = NULL;
-                const QwOfficeCellKind kinds[4] = {QWOFFICE_CELL_BOOLEAN, QWOFFICE_CELL_STRING, QWOFFICE_CELL_ERROR, QWOFFICE_CELL_DATE_TIME};
-                const char *vals[4] = {"1", "a&<b>", "#N/A", "2024-02-29T23:59:59.500"};
-                const char *forms[4] = {"TRUE()", "A1&\"<x>\"", "NA()", "DATE(2024;2;29)+TIME(23;59;59.5)"};
-                for (i = 0u; i < 4u; ++i) {
+                const QwOfficeCellKind kinds[5] = {QWOFFICE_CELL_BOOLEAN, QWOFFICE_CELL_STRING, QWOFFICE_CELL_ERROR, QWOFFICE_CELL_DATE_TIME, QWOFFICE_CELL_DATE_TIME};
+                const char *vals[5] = {"1", "a&<b>", "#N/A", "2024-02-29T23:59:59.500", "2025-01-01T00:00:00.000"};
+                const char *forms[5] = {"TRUE()", "A1&\"<x>\"", "NA()", "DATE(2024;2;29)+TIME(23;59;59.5)", ""};
+                for (i = 0u; i < 5u; ++i) {
                     QwOfficeCellView c;
                     memset(&c, 0, sizeof(c));
                     qwoffice_cell_at(s, i, &c);
