@@ -60,9 +60,50 @@ static void dump(const char *name, const char *csv) {
 }
 
 int main(void) {
+    static const uint8_t malformed_utf8[] = "a,b\n\xff,2\n";
+    QwOfficeDocument *rejected = (QwOfficeDocument *)(uintptr_t)1u;
+    QwOfficeDocument *bomdoc = NULL;
+    QwOfficeDocument *tsvdoc = NULL;
+    const QwOfficeSheet *sheet;
+    QwOfficeCellView cell;
+    QwOfficeStatus status;
+    uint8_t *out = NULL;
+    size_t outsize = 0u;
+    QwConvertReport report;
     dump("empty-and-trailing", "a,,c\n,,\n\"\",x,\n");
     dump("quoted-linebreaks", "name,note\r\n\"line\nbreak\",\"crlf\r\ninside\"\r\n\"\"\"q\"\"\",tail\r\n");
     dump("unterminated-quote", "a,b\r\n\"never closed\n");
+    status = qwoffice_parse(QWOFFICE_FORMAT_CSV, malformed_utf8,
+                            sizeof(malformed_utf8) - 1u, &rejected);
+    expect(status != QWOFFICE_OK && rejected == NULL,
+           "malformed UTF-8 CSV rejects atomically");
+
+    {
+        static const char bom_csv[] = "\xef\xbb\xbfname,qty\r\na,1\r\n";
+        status = qwoffice_parse(QWOFFICE_FORMAT_CSV, bom_csv, sizeof(bom_csv) - 1u, &bomdoc);
+        sheet = bomdoc ? qwoffice_sheet_at(bomdoc, 0u) : NULL;
+        memset(&cell, 0, sizeof(cell));
+        expect(status == QWOFFICE_OK && sheet != NULL &&
+               qwoffice_cell_at(sheet, 0u, &cell) == QWOFFICE_OK &&
+               cell.value_size == 4u && memcmp(cell.value, "name", 4u) == 0,
+               "UTF-8 BOM is metadata and does not enter first header cell");
+        qwoffice_document_free(bomdoc);
+    }
+    {
+        static const char tsv[] = "a\tb\r\n\"line\tbreak\"\t\"crlf\r\nin\"\r\n";
+        static const char expected[] = "a\tb\n\"line\tbreak\"\t\"crlf\r\nin\"\n";
+        memset(&report, 0, sizeof(report));
+        status = qwoffice_parse(QWOFFICE_FORMAT_TSV, tsv, sizeof(tsv) - 1u, &tsvdoc);
+        expect(status == QWOFFICE_OK && tsvdoc != NULL, "quoted TSV tabs/CRLF parse");
+        if (tsvdoc != NULL) {
+            expect(qwoffice_write_document(tsvdoc, QW_FORMAT_TSV, NULL, &out, &outsize, &report) ==
+                       QWOFFICE_OK && outsize == sizeof(expected) - 1u &&
+                       memcmp(out, expected, outsize) == 0,
+                   "TSV writer quotes tabs/newlines and preserves embedded CRLF");
+        }
+        qwoffice_buffer_free(out);
+        qwoffice_document_free(tsvdoc);
+    }
     printf("m5_csv_edges_test: failures=%d\n", failures);
     return failures == 0 ? 0 : 1;
 }
