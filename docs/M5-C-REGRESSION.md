@@ -4,7 +4,10 @@ Status: development evidence for the opt-in M5 migration, not a sign-off of
 the Office format family. The isolated absorbed build links the locked
 dependencies and runs `quirewise_office`, `quirewise_office_write`,
 `quirewise_office_extras`, the existing CSV parse/write tests enabled for this
-slice, and the M5 CSV/spreadsheet regression executables.
+slice, and the M5 CSV/spreadsheet regression executables. The current
+isolated absorbed superbuild passes all 98 registered tests (7 Office-related);
+this is a regression baseline, not a substitute for the M5 switch/platform
+matrix or independent acceptance.
 
 ## CSV/TSV
 
