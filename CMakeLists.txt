@@ -177,7 +177,7 @@ if(BUILD_TESTING)
     target_link_libraries(quirewise_office_extras_test PRIVATE Quirewise::Office Quirewise::Archive Quirewise::Image)
     add_test(NAME quirewise_office_extras COMMAND quirewise_office_extras_test)
     # Existing spreadsheet tests were not registered by the released build.
-    foreach(_qw_office_reg_test IN ITEMS csv_parse_test csv_write_test)
+    foreach(_qw_office_reg_test IN ITEMS csv_parse_test csv_write_test m5_csv_edges_test)
         add_executable(quirewise_office_${_qw_office_reg_test} tests/${_qw_office_reg_test}.c)
         target_compile_features(quirewise_office_${_qw_office_reg_test} PRIVATE c_std_11)
         target_link_libraries(quirewise_office_${_qw_office_reg_test} PRIVATE Quirewise::Office)
