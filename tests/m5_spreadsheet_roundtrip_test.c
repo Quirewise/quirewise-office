@@ -195,9 +195,11 @@ int main(void) {
                            (int)c.kind, (int)c.value_size, c.value ? (const char *)c.value : "",
                            (int)c.formula_size, c.formula ? (const char *)c.formula : "");
                     expect(qwoffice_cell_at(s, i, &c) == QWOFFICE_OK && c.kind == kinds[i] &&
-                           c.value_size == strlen(vals[i]) && memcmp(c.value, vals[i], c.value_size) == 0 &&
+                           c.value && c.value_size == strlen(vals[i]) &&
+                           memcmp(c.value, vals[i], c.value_size) == 0 &&
                            c.formula_size == strlen(forms[i]) &&
-                           memcmp(c.formula, forms[i], c.formula_size) == 0,
+                           (!c.formula_size || (c.formula &&
+                            memcmp(c.formula, forms[i], c.formula_size) == 0)),
                            "typed cached formula value/formula survive");
                 }
                 (void)W;
