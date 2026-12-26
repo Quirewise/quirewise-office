@@ -26,6 +26,10 @@ Writing a parsed `basic.xlsx` or `basic.ods` and reparsing now preserves:
   through the plain-text entity path instead of truncating at the entity;
 - ODS `table:formula` attributes with XML escaping, ODS boolean/string/numeric
   cached results, ODS date value type, and ODS aware date formula/result;
+- ODS formula-bearing error caches whose text is a recognized spreadsheet
+  error literal are read back as `ERROR` (ODF has no distinct error type;
+  formulas returning such literal strings are indistinguishable, and an
+  error-valued cell without a formula remains a plain string);
 - sheet names, typed cell values/formulas and merged ranges across writeback.
 
 Tests construct extra in-memory cells for the writer paths not present in the
@@ -36,7 +40,7 @@ ODS boolean/string/date formulas, including a leap-day fractional timestamp.
 
 - Formulas are cached values, never recalculated. Shared/array/dynamic-array
   formulas, dependency edits across sheets, styles/number formats,
-  headers/footers, charts/macros, ODS error type, Excel 1900/1904 serial
+  headers/footers, charts/macros, Excel 1900/1904 serial
   to ISO conversion and invalid-date policy are not implemented or not
   verified here.
 - Large/corrupted/adversarial package limits, encryption/malicious paths,
