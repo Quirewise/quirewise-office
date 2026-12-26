@@ -858,10 +858,11 @@ QwOfficeStatus qwoffice_write_document(
         report->output_size = out.size;
         report->pages_written = 0u;
         (void)snprintf(report->note, sizeof(report->note),
-                       "worksheet %zu of %zu written as %s-separated text; "
-                       "other sheets are not representable and skipped",
+                       "worksheet %zu of %zu written as %s-separated text%s",
                        selected + 1u, document->sheet_count,
-                       output_format == QW_FORMAT_CSV ? "comma" : "tab");
+                       output_format == QW_FORMAT_CSV ? "comma" : "tab",
+                       document->sheet_count > 1u
+                           ? "; other sheets are not representable and skipped" : "");
     }
     return QWOFFICE_OK;
 

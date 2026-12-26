@@ -69,6 +69,35 @@ static int documents_equivalent(const QwOfficeDocument *a, const QwOfficeDocumen
     return 1;
 }
 
+static void check_export_selection(const QwOfficeDocument *doc) {
+    QwLegacyConvertOptions options = QW_LEGACY_CONVERT_OPTIONS_INIT;
+    QwConvertReport report = {0};
+    uint8_t *data = NULL;
+    size_t size = 0;
+    static const char first[] = "Name,Value";
+    static const char second[] = "Second sheet\n";
+    expect(qwoffice_sheet_count(doc) == 2, "multisheet fixture");
+    expect(qwoffice_write_document(doc, QW_FORMAT_CSV, NULL, &data, &size, &report)
+               == QWOFFICE_OK && data && size >= sizeof(first) - 1 &&
+               !memcmp(data, first, sizeof(first) - 1) &&
+               strstr(report.note, "1 of 2") && strstr(report.note, "skipped"),
+           "default export identifies the skipped worksheet");
+    qwoffice_buffer_free(data);
+    data = NULL;
+    options.sheet_index = 1;
+    expect(qwoffice_write_document(doc, QW_FORMAT_CSV, &options, &data, &size, &report)
+               == QWOFFICE_OK && data && size == sizeof(second) - 1 &&
+               !memcmp(data, second, size) && strstr(report.note, "2 of 2") &&
+               strstr(report.note, "skipped"), "second sheet alone exported");
+    qwoffice_buffer_free(data);
+    data = (uint8_t *)(uintptr_t)1;
+    size = 7;
+    options.sheet_index = 2;
+    expect(qwoffice_write_document(doc, QW_FORMAT_CSV, &options, &data, &size, &report)
+               == QWOFFICE_ERR_INVALID_ARGUMENT && !data && !size,
+           "invalid sheet index leaves no output");
+}
+
 static void probe(const char *name, QwOfficeFormat fmt, QwOutputFormat outfmt) {
     size_t size = 0u, s, i;
     uint8_t *data = load(name, &size), *out = NULL;
@@ -81,6 +110,7 @@ static void probe(const char *name, QwOfficeFormat fmt, QwOutputFormat outfmt) {
            doc ? qwoffice_sheet_count(doc) : 0u, size);
     expect(st == QWOFFICE_OK && doc != NULL, "baseline spreadsheet fixture parses");
     if (doc != NULL) {
+        if (!strcmp(name, "basic.xlsx")) check_export_selection(doc);
         for (s = 0u; s < qwoffice_sheet_count(doc); ++s) {
             const QwOfficeSheet *sheet = qwoffice_sheet_at(doc, s);
             size_t nc = qwoffice_cell_count(sheet), nm = qwoffice_sheet_merge_count(sheet);

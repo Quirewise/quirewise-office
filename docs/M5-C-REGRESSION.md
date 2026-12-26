@@ -16,8 +16,15 @@ matrix or independent acceptance.
   TSV tabs, UTF-8 BOM metadata, and malformed UTF-8/unterminated quote atomic
   rejection. Embedded field bytes survive writeback; record separators
   normalize to LF.
-- Detection still requires at least a two-row/two-column shape for format
-  sniffing; this is not a general CSV dialect detector.
+- Automatic detection requires at least two rows and two columns. The typed
+  spreadsheet reader retains existing detected dialects. If detection is
+  inconclusive, an explicit CSV or TSV request uses a comma or tab and checks
+  the width of nonblank records. One column and one record are both valid.
+  An input containing only a UTF-8 BOM is rejected.
+- CSV and TSV export select worksheet zero by default. A zero-based
+  `sheet_index` selects a different sheet. The report identifies the chosen
+  sheet and reports skipped sheets only for a multi-sheet source. Invalid
+  indices return an error with a null buffer and zero output size.
 
 ## Formula/date round-trip fixes
 

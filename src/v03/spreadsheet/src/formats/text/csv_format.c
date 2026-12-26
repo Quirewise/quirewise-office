@@ -236,6 +236,7 @@ static int csv_commit_typed_cell(QwOfficeDocument *spreadsheet,
 
 static int csv_process_grid(const void *input,
                           size_t size,
+                          unsigned char explicit_delimiter,
                           QwTextBuffer *out_html,
                           unsigned char *out_delimiter,
                           size_t *out_rows,
@@ -254,7 +255,9 @@ static int csv_process_grid(const void *input,
     QwTextBuffer html;
     QwTextBuffer field;
     unsigned char delimiter;
-    size_t rows_hint, columns_hint;
+    size_t rows_hint = 0u, columns_hint = 0u;
+    size_t explicit_width = 0u;
+    int small_grid = 0;
     size_t offset = 0u;
     size_t rows_written = 0u;
     size_t columns_written = 0u;
@@ -275,14 +278,20 @@ static int csv_process_grid(const void *input,
     *out_rows = 0u;
     *out_columns = 0u;
     if (size > QW_CSV_MAX_INPUT) return QW_STATUS_ERR_UNSUPPORTED;
-    if (!csv_probe(input, size)) return QW_STATUS_ERR_FORMAT;
     if (size >= 3u && data[0] == 0xefu && data[1] == 0xbbu && data[2] == 0xbfu)
         offset = 3u;
     data += offset;
     size -= offset;
+    if (!size) return QW_STATUS_ERR_FORMAT;
     if (!csv_utf8_valid(data, size)) return QW_STATUS_ERR_DECODE;
-    if (!csv_choose_delimiter(data, size, &delimiter, &rows_hint, &columns_hint))
-        return QW_STATUS_ERR_FORMAT;
+    if (!csv_choose_delimiter(data, size, &delimiter, &rows_hint, &columns_hint)) {
+        /* A declared spreadsheet can have one field or one record. Keep
+         * sniffing conservative and retain existing detected dialects. */
+        if (!explicit_delimiter) return QW_STATUS_ERR_FORMAT;
+        delimiter = explicit_delimiter;
+        small_grid = 1;
+        columns_hint = 1u;
+    }
 
     memset(&html, 0, sizeof(html));
     memset(&field, 0, sizeof(field));
@@ -362,6 +371,13 @@ static int csv_process_grid(const void *input,
             after_quote = 0;
             row_has_content = 1;
         } else if (ch == '\r' || ch == '\n') {
+            if (small_grid && (row_has_content || row_columns > 1u)) {
+                if (explicit_width && row_columns != explicit_width) {
+                    rc = QW_STATUS_ERR_FORMAT;
+                    break;
+                }
+                explicit_width = row_columns;
+            }
             if (spreadsheet &&
                 (rc = csv_commit_typed_cell(spreadsheet, &field,
                     row_index, row_columns - 1u)) != QW_STATUS_OK) break;
@@ -392,6 +408,8 @@ static int csv_process_grid(const void *input,
         }
     }
     if (rc == QW_STATUS_OK && in_quotes) rc = QW_STATUS_ERR_FORMAT;
+    if (rc == QW_STATUS_OK && small_grid && row_open && explicit_width &&
+        row_columns != explicit_width) rc = QW_STATUS_ERR_FORMAT;
     if (rc == QW_STATUS_OK && row_open && (row_has_content || row_columns > 1u)) {
         if (spreadsheet)
             rc = csv_commit_typed_cell(spreadsheet, &field,
@@ -447,7 +465,7 @@ static int csv_open_layout(const void *input,
     (void)options;
     if (!out_document) return QW_STATUS_ERR_INVALID_ARGUMENT;
     memset(out_document, 0, sizeof(*out_document));
-    rc = csv_process_grid(input, size, &html, &delimiter, &rows, &columns,
+    rc = csv_process_grid(input, size, 0, &html, &delimiter, &rows, &columns,
                           NULL, 1);
     if (rc != QW_STATUS_OK) return rc;
     owner = (QwCsvLayoutOwner *)calloc(1u, sizeof(*owner));
@@ -483,7 +501,8 @@ static int csv_open_spreadsheet(const void *input, size_t size,
     qwoffice_document_init(out_document, input_format);
     if (input_format != QW_FORMAT_CSV && input_format != QW_FORMAT_TSV)
         return QW_STATUS_ERR_INVALID_ARGUMENT;
-    rc = csv_process_grid(input, size, NULL, &delimiter, &rows, &columns,
+    rc = csv_process_grid(input, size, input_format == QW_FORMAT_TSV ? '\t' : ',',
+                          NULL, &delimiter, &rows, &columns,
                           out_document, 0);
     if (rc != QW_STATUS_OK) {
         qwoffice_document_dispose(out_document);
@@ -514,7 +533,7 @@ static int csv_convert_to_pdf(const void *input,
     if (!out_pdf || !out_size) return QW_STATUS_ERR_INVALID_ARGUMENT;
     *out_pdf = NULL;
     *out_size = 0u;
-    rc = csv_process_grid(input, size, &html, &delimiter, &rows, &columns,
+    rc = csv_process_grid(input, size, 0, &html, &delimiter, &rows, &columns,
                           NULL, 1);
     if (rc == QW_STATUS_OK) {
         /* The CSV grid is validated and converted to HTML, but emitting PDF is

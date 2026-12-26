@@ -1,5 +1,6 @@
 /* M5-C diagnostic counterexamples for RFC 4180-style CSV blank/quote edges. */
 #include <quirewise/office/internal/spreadsheet.h>
+#include "../src/v03/spreadsheet/src/core/format_registry.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -59,6 +60,49 @@ static void dump(const char *name, const char *csv) {
     qwoffice_document_free(doc);
 }
 
+static void explicit_grid(QwOfficeFormat format, const char *source,
+                          const char *expected, size_t cells) {
+    QwOfficeDocument *doc = NULL;
+    uint8_t *bytes = NULL;
+    size_t size = 0;
+    QwConvertReport report = {0};
+    QwInputFormat output = format == QWOFFICE_FORMAT_TSV ? QW_FORMAT_TSV : QW_FORMAT_CSV;
+    QwOfficeStatus status = qwoffice_parse(format, source, strlen(source), &doc);
+    if (!expected) {
+        expect(status == QWOFFICE_ERR_FORMAT && !doc, "invalid explicit grid rejected");
+    } else {
+        expect(status == QWOFFICE_OK && doc, "explicit small grid accepted");
+        if (doc) {
+            const QwOfficeSheet *sheet = qwoffice_sheet_at(doc, 0);
+            expect(sheet && qwoffice_cell_count(sheet) == cells, "grid cell count");
+            expect(qwoffice_write_document(doc, output, NULL, &bytes, &size, &report) ==
+                       QWOFFICE_OK && bytes && size == strlen(expected) &&
+                       memcmp(bytes, expected, size) == 0, "explicit grid round trip");
+            expect(strstr(report.note, "1 of 1") && !strstr(report.note, "skipped"),
+                   "single sheet export has no false loss report");
+        }
+    }
+    qwoffice_buffer_free(bytes);
+    qwoffice_document_free(doc);
+}
+
+static void small_grids(void) {
+    static const char text[] = "alpha\nbeta\n";
+    static const char grid[] = "a;b\nc;d\n";
+    expect(!qwoffice_format_csv.probe(text, sizeof(text) - 1), "text is not detected as CSV");
+    expect(!qwoffice_format_csv.probe("a,b", 3), "one record does not trigger detection");
+    expect(qwoffice_format_csv.probe(grid, sizeof(grid) - 1), "semicolon grid detected");
+    explicit_grid(QWOFFICE_FORMAT_CSV, grid, "a,b\nc,d\n", 4);
+    explicit_grid(QWOFFICE_FORMAT_CSV, text, text, 2);
+    explicit_grid(QWOFFICE_FORMAT_CSV, "a,b", "a,b\n", 2);
+    explicit_grid(QWOFFICE_FORMAT_CSV, "\"a,b\"\r\n\"c\nd\"", "\"a,b\"\n\"c\nd\"\n", 2);
+    explicit_grid(QWOFFICE_FORMAT_TSV, "a\t\"b\tc\"", "a\t\"b\tc\"\n", 2);
+    explicit_grid(QWOFFICE_FORMAT_TSV, "one", "one\n", 1);
+    explicit_grid(QWOFFICE_FORMAT_CSV, "a,b\nc\n", NULL, 0);
+    explicit_grid(QWOFFICE_FORMAT_CSV, "\xef\xbb\xbf", NULL, 0);
+    explicit_grid(QWOFFICE_FORMAT_CSV, "\"unclosed", NULL, 0);
+}
+
 int main(void) {
     static const uint8_t malformed_utf8[] = "a,b\n\xff,2\n";
     QwOfficeDocument *rejected = (QwOfficeDocument *)(uintptr_t)1u;
@@ -70,6 +114,7 @@ int main(void) {
     uint8_t *out = NULL;
     size_t outsize = 0u;
     QwConvertReport report;
+    small_grids();
     dump("empty-and-trailing", "a,,c\n,,\n\"\",x,\n");
     dump("quoted-linebreaks", "name,note\r\n\"line\nbreak\",\"crlf\r\ninside\"\r\n\"\"\"q\"\"\",tail\r\n");
     dump("unterminated-quote", "a,b\r\n\"never closed\n");
