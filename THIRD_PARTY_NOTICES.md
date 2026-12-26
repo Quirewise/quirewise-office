@@ -1,6 +1,6 @@
 # Third-party notices for corpus samples
 
-The repository source code is MIT licensed (see `LICENSE`). Two corpus samples
+The repository source code is Apache-2.0 licensed (see `LICENSE`). Two corpus samples
 under `tests/fixtures/real/` are third-party test data and remain under their
 upstream license:
 
