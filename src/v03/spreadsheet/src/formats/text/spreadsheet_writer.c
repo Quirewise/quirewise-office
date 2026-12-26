@@ -192,6 +192,18 @@ static int xlsx_append_cell(SpreadsheetOutput *out, const CellRef *ref,
                output_text(out, "</v></c>");
     }
     if (cell->value_kind == QWOFFICE_VALUE_EMPTY) return 1;
+    if (cell->value_kind == QWOFFICE_VALUE_DATE_TIME) {
+        if (cell->formula_utf8 != NULL && cell->formula_size != 0u) {
+            return output_text(out, "\" t=\"d\"><f>") &&
+                   output_escape_xml(out, cell->formula_utf8, cell->formula_size) &&
+                   output_text(out, "</f><v>") &&
+                   output_escape_xml(out, cell->value_utf8, cell->value_size) &&
+                   output_text(out, "</v></c>");
+        }
+        return output_text(out, "\" t=\"d\"><v>") &&
+               output_escape_xml(out, cell->value_utf8, cell->value_size) &&
+               output_text(out, "</v></c>");
+    }
     if (cell->value_kind == QWOFFICE_VALUE_ERROR) {
         if (cell->formula_utf8 != NULL && cell->formula_size != 0u) {
             return output_text(out, "\" t=\"e\"><f>") &&
