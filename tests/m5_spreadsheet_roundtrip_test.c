@@ -169,6 +169,59 @@ int main(void) {
         qwoffice_buffer_free(out); qwoffice_document_free(round);
         qwoffice_document_dispose(&doc);
     }
+    {
+        QwOfficeDocument od;
+        QwOfficeDocument *round = NULL;
+        size_t si = 0u, size = 0u;
+        static const uint8_t sheet_name[] = "M5ODS";
+        static const uint8_t bf[] = "of:=TRUE()";
+        static const uint8_t sf[] = "of:=A1&\"<x>\"";
+        static const uint8_t df[] = "of:=DATE(2024;2;29)";
+        uint8_t *out = NULL;
+        QwConvertReport report;
+        memset(&od, 0, sizeof(od)); memset(&report, 0, sizeof(report));
+        qwoffice_document_init(&od, (QwInputFormat)QW_FORMAT_ODS);
+        expect(qwoffice_document_add_sheet(&od, sheet_name, 5u, &si) != 0 &&
+               qwoffice_document_add_cell(&od, 0u, 0u, 0u, QWOFFICE_VALUE_BOOLEAN,
+                   (const uint8_t *)"1", 1u, bf, sizeof(bf) - 1u) != 0 &&
+               qwoffice_document_add_cell(&od, 0u, 1u, 0u, QWOFFICE_VALUE_STRING,
+                   (const uint8_t *)"a&<b>", 5u, sf, sizeof(sf) - 1u) != 0 &&
+               qwoffice_document_add_cell(&od, 0u, 2u, 0u, QWOFFICE_VALUE_DATE_TIME,
+                   (const uint8_t *)"2024-02-29", 10u, df, sizeof(df) - 1u) != 0,
+               "construct ODS formula/date document");
+        expect(qwoffice_write_document(&od, QW_FORMAT_ODS, NULL, &out, &size, &report) == QWOFFICE_OK &&
+                   out != NULL &&
+                   qwoffice_parse(QWOFFICE_FORMAT_ODS, out, size, &round) == QWOFFICE_OK &&
+                   round != NULL && qwoffice_sheet_count(round) == 1u,
+               "ODS formula/date document writes and reparses");
+        if (round != NULL) {
+            const QwOfficeSheet *s = qwoffice_sheet_at(round, 0u);
+            QwOfficeCellView c;
+            expect(s != NULL && qwoffice_cell_count(s) == 3u, "three ODS cells survive");
+            if (s != NULL && qwoffice_cell_count(s) == 3u) {
+                memset(&c, 0, sizeof(c));
+                qwoffice_cell_at(s, 0u, &c);
+                expect(c.kind == QWOFFICE_CELL_BOOLEAN && c.value_size == 1u && c.value[0] == '1' &&
+                       c.formula_size == sizeof(bf) - 1u && memcmp(c.formula, bf, c.formula_size) == 0,
+                       "ODS boolean formula/cache survives");
+                memset(&c, 0, sizeof(c));
+                qwoffice_cell_at(s, 1u, &c);
+                expect(c.kind == QWOFFICE_CELL_STRING && c.value_size == 5u &&
+                       memcmp(c.value, "a&<b>", 5u) == 0 &&
+                       c.formula_size == sizeof(sf) - 1u && memcmp(c.formula, sf, c.formula_size) == 0,
+                       "ODS quoted/escaped string formula and result survive");
+                memset(&c, 0, sizeof(c));
+                qwoffice_cell_at(s, 2u, &c);
+                expect(c.kind == QWOFFICE_CELL_DATE_TIME && c.value_size == 10u &&
+                       memcmp(c.value, "2024-02-29", 10u) == 0 &&
+                       c.formula_size == sizeof(df) - 1u && memcmp(c.formula, df, c.formula_size) == 0,
+                       "ODS date formula and leap-day cache survives");
+            }
+        }
+        qwoffice_buffer_free(out);
+        qwoffice_document_free(round);
+        qwoffice_document_dispose(&od);
+    }
     probe("basic.xlsx", QWOFFICE_FORMAT_XLSX, QW_FORMAT_XLSX);
     probe("basic.ods", QWOFFICE_FORMAT_ODS, QW_FORMAT_ODS);
     printf("m5_spreadsheet_roundtrip_test: failures=%d\n", failures);
