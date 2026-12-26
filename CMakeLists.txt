@@ -183,6 +183,13 @@ if(BUILD_TESTING)
         target_link_libraries(quirewise_office_${_qw_office_reg_test} PRIVATE Quirewise::Office)
         add_test(NAME quirewise_office_${_qw_office_reg_test} COMMAND quirewise_office_${_qw_office_reg_test})
     endforeach()
+    add_executable(quirewise_office_m5_spreadsheet_roundtrip_test tests/m5_spreadsheet_roundtrip_test.c)
+    target_compile_features(quirewise_office_m5_spreadsheet_roundtrip_test PRIVATE c_std_11)
+    target_link_libraries(quirewise_office_m5_spreadsheet_roundtrip_test PRIVATE Quirewise::Office)
+    target_compile_definitions(quirewise_office_m5_spreadsheet_roundtrip_test PRIVATE
+        QW_M5_OFFICE_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures")
+    add_test(NAME quirewise_office_m5_spreadsheet_roundtrip_test
+        COMMAND quirewise_office_m5_spreadsheet_roundtrip_test)
     endif()
 endif()
 
