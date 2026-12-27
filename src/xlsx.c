@@ -32,6 +32,7 @@ typedef struct QwXlsxCell {
     double number;
     int boolean;
     char *formula;
+    const char *group, *group_range, *reference;
     int is_date;
 } QwXlsxCell;
 
@@ -482,6 +483,8 @@ static void qw_xlsx_emit_fixed_row(QwXlsx *xlsx, QwFixedPage *page, size_t row,
 
 /* --------------------------------------------------------------- sheet ---- */
 
+#include "xlsx_shared.h"
+
 static int qw_xlsx_read_sheet(QwXlsx *xlsx, const QwXlsxSheet *sheet,
                               size_t sheet_index, int *added) {
     QwXmlDoc *doc =
@@ -492,7 +495,7 @@ static int qw_xlsx_read_sheet(QwXlsx *xlsx, const QwXlsxSheet *sheet,
     const QwXmlNode *merge_cells;
     QwWorksheet *worksheet;
     QwXlsxCell *cells = NULL;
-    size_t cell_count = 0;
+    size_t cell_count = 0, capacity = 0;
     size_t row_cursor = 0;
     size_t max_column = 0;
     size_t i;
@@ -577,8 +580,21 @@ static int qw_xlsx_read_sheet(QwXlsx *xlsx, const QwXlsxSheet *sheet,
                     const char *formula = qw_xml_text(doc, formula_node);
                     if (formula != NULL && formula[0] != '\0') {
                         record.formula = qw_xlsx_strdup(xlsx, formula);
+                        if (!record.formula) return QW_STATUS_ERR_OUT_OF_MEMORY;
+                    }
+                    {
+                        const char *mode = qw_xml_attr_any(formula_node, "t");
+                        if (mode && !strcmp(mode, "shared")) {
+                            record.group = qw_xml_attr_any(formula_node, "si");
+                            if (!record.group) record.group = "";
+                            record.reference = reference;
+                            if (record.formula)
+                                record.group_range = qw_xml_attr_any(formula_node, "ref");
+                        }
                     }
                 }
+                if (value_text && (!type || strcmp(type, "str")) &&
+                    !value_text[strspn(value_text, " \t\r\n")]) value_text = NULL;
                 if (type != NULL && strcmp(type, "s") == 0) {
                     long long index =
                         value_text != NULL ? atoll(value_text) : -1;
@@ -601,9 +617,10 @@ static int qw_xlsx_read_sheet(QwXlsx *xlsx, const QwXlsxSheet *sheet,
                         record.text = qw_xlsx_strdup(xlsx, value_text);
                     }
                 } else if (type != NULL && strcmp(type, "b") == 0) {
-                    record.kind = QW_SHEET_VALUE_BOOLEAN;
-                    record.boolean =
-                        value_text != NULL && value_text[0] == '1';
+                    if (value_text) {
+                        record.kind = QW_SHEET_VALUE_BOOLEAN;
+                        record.boolean = value_text[0] == '1' || !strcmp(value_text, "true");
+                    }
                 } else if (type != NULL && strcmp(type, "e") == 0) {
                     if (value_text != NULL) {
                         record.kind = QW_SHEET_VALUE_ERROR;
@@ -621,13 +638,15 @@ static int qw_xlsx_read_sheet(QwXlsx *xlsx, const QwXlsxSheet *sheet,
                     }
                 }
             }
-            if (record.kind == QW_SHEET_VALUE_EMPTY) {
+            if (record.kind == QW_SHEET_VALUE_EMPTY && !record.formula && !record.group)
                 continue;
-            }
-            {
-                QwXlsxCell *grown = (QwXlsxCell *)qw_arena_alloc(
-                    xlsx->arena, (cell_count + 1u) * sizeof(QwXlsxCell),
-                    sizeof(double));
+            if (cell_count == capacity) {
+                QwXlsxCell *grown;
+                if (capacity > SIZE_MAX / 2 / sizeof(*grown))
+                    return QW_STATUS_ERR_OUT_OF_MEMORY;
+                capacity = capacity ? capacity * 2 : 32;
+                grown = (QwXlsxCell *)qw_arena_alloc(
+                    xlsx->arena, capacity * sizeof(*grown), _Alignof(QwXlsxCell));
                 if (grown == NULL) {
                     status = QW_STATUS_ERR_OUT_OF_MEMORY;
                     break;
@@ -635,9 +654,9 @@ static int qw_xlsx_read_sheet(QwXlsx *xlsx, const QwXlsxSheet *sheet,
                 if (cells != NULL && cell_count > 0) {
                     memcpy(grown, cells, cell_count * sizeof(QwXlsxCell));
                 }
-                grown[cell_count++] = record;
                 cells = grown;
             }
+            cells[cell_count++] = record;
             if (cell_column + 1u > max_column) {
                 max_column = cell_column + 1u;
             }
@@ -649,6 +668,8 @@ static int qw_xlsx_read_sheet(QwXlsx *xlsx, const QwXlsxSheet *sheet,
     if (status != QW_STATUS_OK) {
         return status;
     }
+    status = qw_xlsx_resolve_groups(xlsx, cells, cell_count);
+    if (status != QW_STATUS_OK) return status;
     if (cell_count > 1) {
         qsort(cells, cell_count, sizeof(QwXlsxCell), qw_xlsx_cell_compare);
     }

@@ -21,6 +21,14 @@ Office packages into the **Flow view** of the Document IR:
 DOCX also writes the `docx` target with the core ZIP writer; the other
 Office formats are read-only in v0.4.
 
+The XLSX reader stores formulas independently of cached results. An absent
+or empty numeric cache stays empty. An explicit zero and an empty string
+result are distinct. The reader expands local A1 shared formulas within the
+declared range, respecting absolute references and quoted string literals.
+Ambiguous groups and unsupported operands such as external references
+produce `office/shared_formula_unresolved` at the follower. Any available
+cached value is retained. The reader does not recalculate formulas.
+
 Part of the v0.4 contract:
 
 - static `QwProvider` descriptors with formats `docx`/`odt`, tier **T1**,
