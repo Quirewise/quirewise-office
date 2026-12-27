@@ -143,7 +143,40 @@ static void probe(const char *name, QwOfficeFormat fmt, QwOutputFormat outfmt) {
     free(data);
 }
 
+static void uncached_formulas(QwInputFormat format, const char *formula)
+{
+    QwOfficeDocument doc;
+    QwOfficeDocument *round = NULL;
+    QwConvertReport report = {0};
+    size_t si = 0u, size = 0u, row, col;
+    uint8_t *out = NULL;
+    qwoffice_document_init(&doc, format);
+    expect(qwoffice_document_add_sheet(&doc, (const uint8_t *)"NoCache", 7u, &si),
+           "add sheet for uncached formulas");
+    /* First, middle, last and only cell. No cached value may be invented. */
+    for (row = 0; row < 4u; ++row) {
+        for (col = 0; col < (row == 3u ? 1u : 3u); ++col) {
+            int uncached = row == col || row == 3u;
+            expect(qwoffice_document_add_cell(&doc, si, row, col,
+                       uncached ? QWOFFICE_VALUE_EMPTY : QWOFFICE_VALUE_NUMBER,
+                       uncached ? NULL : (const uint8_t *)"3", uncached ? 0u : 1u,
+                       uncached ? (const uint8_t *)formula : NULL,
+                       uncached ? strlen(formula) : 0u), "add uncached formula or number");
+        }
+    }
+    expect(qwoffice_write_document(&doc, format, NULL, &out, &size, &report) ==
+           QWOFFICE_OK && out && size, "write sheet with uncached formulas");
+    expect(out && qwoffice_parse(format == QW_FORMAT_XLSX ? QWOFFICE_FORMAT_XLSX :
+           QWOFFICE_FORMAT_ODS, out, size, &round) == QWOFFICE_OK && round &&
+           documents_equivalent(&doc, round), "preserve uncached formulas and row boundaries");
+    qwoffice_buffer_free(out);
+    qwoffice_document_free(round);
+    qwoffice_document_dispose(&doc);
+}
+
 int main(void) {
+    uncached_formulas((QwInputFormat)QW_FORMAT_XLSX, "IF(1<2,3,4)");
+    uncached_formulas((QwInputFormat)QW_FORMAT_ODS, "of:=IF(1<2;3;4)");
     {
         QwOfficeDocument doc;
         QwOfficeDocument *round = NULL;
