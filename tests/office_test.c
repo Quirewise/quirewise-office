@@ -943,6 +943,8 @@ static const QwSheetCell *find_cell(const QwWorksheet *worksheet, size_t row,
     return NULL;
 }
 
+#include "xlsx_caches.h"
+
 static void check_xlsx_basic(void) {
     QwReport *report = qw_report_create();
     QwDocument *document;
@@ -1472,6 +1474,7 @@ int main(void) {
     check_pptx_convert();
     check_pptx_errors();
     check_pptx_determinism();
+    check_xlsx_caches();
     check_xlsx_basic();
     check_xlsx_convert();
     check_xlsx_errors();
