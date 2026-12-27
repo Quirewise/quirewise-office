@@ -151,6 +151,12 @@ static int xlsx_append_column(char *buffer, size_t capacity, size_t column)
     return 1;
 }
 
+static int spreadsheet_cell_has_content(const QwOfficeCell *cell)
+{
+    return cell->value_kind != QWOFFICE_VALUE_EMPTY ||
+           (cell->formula_utf8 != NULL && cell->formula_size != 0u);
+}
+
 static int xlsx_append_cell(SpreadsheetOutput *out, const CellRef *ref,
                             const QwOfficeCell *cell)
 {
@@ -191,7 +197,12 @@ static int xlsx_append_cell(SpreadsheetOutput *out, const CellRef *ref,
                output_text(out, truth ? "1" : "0") &&
                output_text(out, "</v></c>");
     }
-    if (cell->value_kind == QWOFFICE_VALUE_EMPTY) return 1;
+    if (cell->value_kind == QWOFFICE_VALUE_EMPTY) {
+        /* A formula need not have a cached result. Do not synthesize one. */
+        return output_text(out, "\"><f>") &&
+               output_escape_xml(out, cell->formula_utf8, cell->formula_size) &&
+               output_text(out, "</f></c>");
+    }
     if (cell->value_kind == QWOFFICE_VALUE_DATE_TIME) {
         if (cell->formula_utf8 != NULL && cell->formula_size != 0u) {
             return output_text(out, "\" t=\"d\"><f>") &&
@@ -241,15 +252,18 @@ static int xlsx_build_sheet(const QwOfficeSheet *sheet,
     if (ref_count) {
         refs = (CellRef *)malloc(ref_count * sizeof(*refs));
         if (!refs) return 0;
-        for (index = 0u; index < ref_count; ++index) {
-            refs[index].row = sheet->cells[index].row;
-            refs[index].column = sheet->cells[index].column;
-            refs[index].index = index;
+        /* Group rows using only the cells that will actually be emitted. */
+        ref_count = 0u;
+        for (index = 0u; index < sheet->cell_count; ++index) {
+            const QwOfficeCell *cell = &sheet->cells[index];
+            if (!spreadsheet_cell_has_content(cell)) continue;
+            refs[ref_count].row = cell->row;
+            refs[ref_count].column = cell->column;
+            refs[ref_count++].index = index;
         }
         qsort(refs, ref_count, sizeof(*refs), cell_ref_compare);
         for (index = 0u; index < ref_count; ++index) {
             const QwOfficeCell *cell = &sheet->cells[refs[index].index];
-            if (cell->value_kind == QWOFFICE_VALUE_EMPTY) continue;
             if (index == 0u || refs[index].row != refs[index - 1u].row) {
                 char row[32];
                 int length = snprintf(row, sizeof(row), "<row r=\"%zu\">",
@@ -542,14 +556,13 @@ static int ods_append_cell(SpreadsheetOutput *out,
     } else {
         if (!output_text(out, "<table:table-cell")) return 0;
     }
-    if (!cell || cell->value_kind == QWOFFICE_VALUE_EMPTY) {
-        return output_text(out, covered ? "/>" : "/>");
-    }
+    if (!cell) return output_text(out, "/>");
     if (cell->formula_utf8 != NULL && cell->formula_size != 0u) {
         if (!output_text(out, " table:formula=\"") ||
             !output_escape_xml(out, cell->formula_utf8, cell->formula_size) ||
             !output_text(out, "\"")) return 0;
     }
+    if (cell->value_kind == QWOFFICE_VALUE_EMPTY) return output_text(out, "/>");
     if (cell->value_kind == QWOFFICE_VALUE_DATE_TIME) {
         if (!output_text(out, " office:value-type=\"date\" office:date-value=\"") ||
             !output_escape_xml(out, cell->value_utf8, cell->value_size) ||
@@ -611,8 +624,7 @@ static int ods_build_sheet(const QwOfficeSheet *sheet,
         }
         qsort(refs, ref_count, sizeof(*refs), cell_ref_compare);
         for (index = 0u; index < ref_count; ++index) {
-            if (sheet->cells[refs[index].index].value_kind ==
-                QWOFFICE_VALUE_EMPTY)
+            if (!spreadsheet_cell_has_content(&sheet->cells[refs[index].index]))
                 continue;
             if (!have_cells || refs[index].row > max_row)
                 max_row = refs[index].row;
