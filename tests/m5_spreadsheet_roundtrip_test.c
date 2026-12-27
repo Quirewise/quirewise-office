@@ -28,7 +28,7 @@ static uint8_t *load(const char *name, size_t *size) {
 }
 
 static int documents_equivalent(const QwOfficeDocument *a, const QwOfficeDocument *b) {
-    size_t s, ca, cb, i;
+    size_t s, i;
     if (qwoffice_sheet_count(a) != qwoffice_sheet_count(b)) return 0;
     for (s = 0u; s < qwoffice_sheet_count(a); ++s) {
         const QwOfficeSheet *sa = qwoffice_sheet_at(a, s), *sb = qwoffice_sheet_at(b, s);
