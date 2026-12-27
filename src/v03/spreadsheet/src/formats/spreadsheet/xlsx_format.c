@@ -495,6 +495,15 @@ static int xlsx_read_cell_model(XlsxReader *reader, QwXmlNode *cell,
         value_size = value.size;
     } else {
         value_node = xlsx_find_descendant(reader, qwdata_generic_xml_down(cell), "v", 0u);
+        if (type && strcmp(type, "str") == 0 && value_node != NULL) {
+            if (!xlsx_collect_plain_text(reader,
+                    qwdata_generic_xml_down(value_node), 0u, &value))
+                goto cleanup;
+            value_data = (const uint8_t *)value.data;
+            value_size = value.size;
+            value_kind = QWOFFICE_VALUE_STRING;
+            goto value_ready;
+        }
         raw = value_node ? qwdata_generic_xml_text(qwdata_generic_xml_down(value_node)) : NULL;
         if (raw) {
             if ((!type || strcmp(type, "n") == 0) && !*raw) {

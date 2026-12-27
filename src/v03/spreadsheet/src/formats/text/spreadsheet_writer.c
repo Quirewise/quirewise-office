@@ -169,16 +169,60 @@ static int xlsx_append_cell(SpreadsheetOutput *out, const CellRef *ref,
                           : sizeof(number) - 1u;
         memcpy(number, cell->value_utf8, copy);
         number[copy] = '\0';
+        if (cell->formula_utf8 != NULL && cell->formula_size != 0u) {
+            return output_text(out, "\"><f>") &&
+                   output_escape_xml(out, cell->formula_utf8, cell->formula_size) &&
+                   output_text(out, "</f><v>") && output_text(out, number) &&
+                   output_text(out, "</v></c>");
+        }
         return output_text(out, "\"><v>") && output_text(out, number) &&
                output_text(out, "</v></c>");
     }
     if (cell->value_kind == QWOFFICE_VALUE_BOOLEAN) {
         int truth = cell->value_size && cell->value_utf8[0] == '1';
+        if (cell->formula_utf8 != NULL && cell->formula_size != 0u) {
+            return output_text(out, "\" t=\"b\"><f>") &&
+                   output_escape_xml(out, cell->formula_utf8, cell->formula_size) &&
+                   output_text(out, "</f><v>") &&
+                   output_text(out, truth ? "1" : "0") &&
+                   output_text(out, "</v></c>");
+        }
         return output_text(out, "\" t=\"b\"><v>") &&
                output_text(out, truth ? "1" : "0") &&
                output_text(out, "</v></c>");
     }
     if (cell->value_kind == QWOFFICE_VALUE_EMPTY) return 1;
+    if (cell->value_kind == QWOFFICE_VALUE_DATE_TIME) {
+        if (cell->formula_utf8 != NULL && cell->formula_size != 0u) {
+            return output_text(out, "\" t=\"d\"><f>") &&
+                   output_escape_xml(out, cell->formula_utf8, cell->formula_size) &&
+                   output_text(out, "</f><v>") &&
+                   output_escape_xml(out, cell->value_utf8, cell->value_size) &&
+                   output_text(out, "</v></c>");
+        }
+        return output_text(out, "\" t=\"d\"><v>") &&
+               output_escape_xml(out, cell->value_utf8, cell->value_size) &&
+               output_text(out, "</v></c>");
+    }
+    if (cell->value_kind == QWOFFICE_VALUE_ERROR) {
+        if (cell->formula_utf8 != NULL && cell->formula_size != 0u) {
+            return output_text(out, "\" t=\"e\"><f>") &&
+                   output_escape_xml(out, cell->formula_utf8, cell->formula_size) &&
+                   output_text(out, "</f><v>") &&
+                   output_escape_xml(out, cell->value_utf8, cell->value_size) &&
+                   output_text(out, "</v></c>");
+        }
+        return output_text(out, "\" t=\"e\"><v>") &&
+               output_escape_xml(out, cell->value_utf8, cell->value_size) &&
+               output_text(out, "</v></c>");
+    }
+    if (cell->formula_utf8 != NULL && cell->formula_size != 0u) {
+        return output_text(out, "\" t=\"str\"><f>") &&
+               output_escape_xml(out, cell->formula_utf8, cell->formula_size) &&
+               output_text(out, "</f><v>") &&
+               output_escape_xml(out, cell->value_utf8, cell->value_size) &&
+               output_text(out, "</v></c>");
+    }
     return output_text(out, "\" t=\"inlineStr\"><is><t xml:space=\"preserve\">") &&
            output_escape_xml(out, cell->value_utf8, cell->value_size) &&
            output_text(out, "</t></is></c>");
@@ -501,6 +545,19 @@ static int ods_append_cell(SpreadsheetOutput *out,
     if (!cell || cell->value_kind == QWOFFICE_VALUE_EMPTY) {
         return output_text(out, covered ? "/>" : "/>");
     }
+    if (cell->formula_utf8 != NULL && cell->formula_size != 0u) {
+        if (!output_text(out, " table:formula=\"") ||
+            !output_escape_xml(out, cell->formula_utf8, cell->formula_size) ||
+            !output_text(out, "\"")) return 0;
+    }
+    if (cell->value_kind == QWOFFICE_VALUE_DATE_TIME) {
+        if (!output_text(out, " office:value-type=\"date\" office:date-value=\"") ||
+            !output_escape_xml(out, cell->value_utf8, cell->value_size) ||
+            !output_text(out, "\"><text:p>") ||
+            !output_escape_xml(out, cell->value_utf8, cell->value_size) ||
+            !output_text(out, "</text:p></table:table-cell>")) return 0;
+        return 1;
+    }
     if (cell->value_kind == QWOFFICE_VALUE_NUMBER) {
         if (!output_text(out, " office:value-type=\"float\" office:value=\"") ||
             !output_escape_xml(out, cell->value_utf8, cell->value_size) ||
@@ -801,10 +858,11 @@ QwOfficeStatus qwoffice_write_document(
         report->output_size = out.size;
         report->pages_written = 0u;
         (void)snprintf(report->note, sizeof(report->note),
-                       "worksheet %zu of %zu written as %s-separated text; "
-                       "other sheets are not representable and skipped",
+                       "worksheet %zu of %zu written as %s-separated text%s",
                        selected + 1u, document->sheet_count,
-                       output_format == QW_FORMAT_CSV ? "comma" : "tab");
+                       output_format == QW_FORMAT_CSV ? "comma" : "tab",
+                       document->sheet_count > 1u
+                           ? "; other sheets are not representable and skipped" : "");
     }
     return QWOFFICE_OK;
 

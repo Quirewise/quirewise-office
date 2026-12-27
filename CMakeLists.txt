@@ -176,10 +176,23 @@ if(BUILD_TESTING)
         QW_EXTRA_HWPX_FIXTURE="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/ci/office/align.hwpx")
     target_link_libraries(quirewise_office_extras_test PRIVATE Quirewise::Office Quirewise::Archive Quirewise::Image)
     add_test(NAME quirewise_office_extras COMMAND quirewise_office_extras_test)
+    # Existing spreadsheet tests were not registered by the released build.
+    foreach(_qw_office_reg_test IN ITEMS csv_parse_test csv_write_test m5_csv_edges_test)
+        add_executable(quirewise_office_${_qw_office_reg_test} tests/${_qw_office_reg_test}.c)
+        target_compile_features(quirewise_office_${_qw_office_reg_test} PRIVATE c_std_11)
+        target_link_libraries(quirewise_office_${_qw_office_reg_test} PRIVATE Quirewise::Office)
+        add_test(NAME quirewise_office_${_qw_office_reg_test} COMMAND quirewise_office_${_qw_office_reg_test})
+    endforeach()
+    add_executable(quirewise_office_m5_spreadsheet_roundtrip_test tests/m5_spreadsheet_roundtrip_test.c)
+    target_compile_features(quirewise_office_m5_spreadsheet_roundtrip_test PRIVATE c_std_11)
+    target_link_libraries(quirewise_office_m5_spreadsheet_roundtrip_test PRIVATE Quirewise::Office)
+    target_compile_definitions(quirewise_office_m5_spreadsheet_roundtrip_test PRIVATE
+        QW_M5_OFFICE_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures")
+    add_test(NAME quirewise_office_m5_spreadsheet_roundtrip_test
+        COMMAND quirewise_office_m5_spreadsheet_roundtrip_test)
     endif()
 endif()
 
 if(QUIREWISE_BUILD_SHARED AND WIN32)
     set_target_properties(quirewise_office PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
 endif()
-
